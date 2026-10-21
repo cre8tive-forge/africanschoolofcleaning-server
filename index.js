@@ -7,6 +7,7 @@ dotenv.config();
 
 import authRoute from "./routes/authRoute.js";
 
+
 const app = express();
 app.set("trust proxy", true);
 app.use(express.json());
@@ -45,8 +46,7 @@ app.get("/ping", (req, res) => {
 });
 
 app.use("/api/auth", authRoute);
-app.use("/", sitemapRoute);
-app.use("/api/sitemap", sitemapPageRoute);
+
 
 connectToDatabase();
 
