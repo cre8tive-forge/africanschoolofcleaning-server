@@ -6,7 +6,8 @@ import connectToDatabase from "./library/mongodb.js";
 dotenv.config();
 
 import authRoute from "./routes/authRoute.js";
-
+import settingsRoute from "./routes/settingsRoute.js";
+import blogRoute from "./routes/blogRoute.js";
 
 const app = express();
 app.set("trust proxy", true);
@@ -46,8 +47,8 @@ app.get("/ping", (req, res) => {
 });
 
 app.use("/api/auth", authRoute);
-
-
+app.use("/api/settings", settingsRoute);
+app.use("/api/blog", blogRoute);
 connectToDatabase();
 
 app.listen(process.env.PORT || 5000, () =>
