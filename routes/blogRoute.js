@@ -4,21 +4,14 @@ import slugify from "slugify";
 import axios from "axios";
 import { Timestamp } from "../models/Timestamp.js";
 import verifyToken from "../middleware/verifyToken.js";
+import { requireContent } from "../library/access.js";
 import { upload, uploadToCloudinary } from "../resources/multer.js";
 import { Blog } from "../models/Blog.js";
 import { BlogComment } from "../models/BlogComment.js";
 
 const router = express.Router();
 
-const isAdmin = (req, res, next) => {
-  if (req.user?.role !== "Admin") {
-    return res.status(403).json({
-      error: true,
-      message: "Not authorized to access this route.",
-    });
-  }
-  next();
-};
+const isAdmin = requireContent;
 
 const parseArrayField = (field) =>
   Array.isArray(field) ? field : field ? [field] : [];

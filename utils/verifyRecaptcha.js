@@ -1,32 +1,27 @@
+
 import axios from "axios";
 
 export async function verifyRecaptcha(captchaToken) {
-  if (!captchaToken) return false;
-
   const secretKey = process.env.RECAPTCHA_SECRET_KEY;
 
-  if (!secretKey) {
-    throw new Error("RECAPTCHA_SECRET_KEY is not configured.");
+  if (!captchaToken || !secretKey) {
+    return false;
   }
 
   try {
-    const { data } = await axios.post(
+    const response = await axios.post(
       "https://www.google.com/recaptcha/api/siteverify",
-      null,
-      {
-        params: {
-          secret: secretKey,
-          response: captchaToken,
-        },
-        timeout: 10000,
-      },
+      new URLSearchParams({
+        secret: secretKey,
+        response: captchaToken,
+      })
     );
 
-    return data?.success === true;
+    return response.data.success === true;
   } catch (error) {
     console.error(
       "reCAPTCHA verification error:",
-      error.response?.data || error.message,
+      error.response?.data || error.message
     );
 
     return false;

@@ -1,177 +1,149 @@
-import mongoose from "mongoose";
 
-const savedAddressSchema = new mongoose.Schema(
-  {
-    label: {
-      type: String,
-      trim: true,
-      default: "Home",
-    },
+import mongoose from 'mongoose';
+import { schemaOptions } from './schemaOptions.js';
 
-    firstname: {
-      type: String,
-      trim: true,
-    },
-
-    lastname: {
-      type: String,
-      trim: true,
-    },
-
-    email: {
-      type: String,
-      lowercase: true,
-      trim: true,
-    },
-
-    number: {
-      type: String,
-      trim: true,
-    },
-
-    address: {
-      type: String,
-      trim: true,
-    },
-
-    apartment: {
-      type: String,
-      trim: true,
-    },
-
-    state: {
-      type: String,
-      trim: true,
-    },
-
-    city: {
-      type: String,
-      trim: true,
-    },
-
-    zipCode: {
-      type: String,
-      trim: true,
-    },
-
-    country: {
-      type: String,
-      trim: true,
-      default: "Nigeria",
-    },
-
-    isDefault: {
-      type: Boolean,
-      default: false,
-    },
+const userSchema = new mongoose.Schema({
+  firstName: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 80,
   },
-  {
-    _id: true,
+  lastName: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 80,
   },
-);
-
-const userSchema = new mongoose.Schema(
-  {
-    username: {
-      type: String,
-      unique: true,
-      sparse: true,
-      lowercase: true,
-      trim: true,
-    },
-
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-
-    firstname: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
-    lastname: {
-      type: String,
-      trim: true,
-    },
-
-    number: {
-      type: String,
-      trim: true,
-    },
-
-    country: {
-      type: String,
-      trim: true,
-      default: "Nigeria",
-    },
-
-    authProvider: {
-      type: String,
-      enum: ["local", "google"],
-      default: "local",
-    },
-
-    password: {
-      type: String,
-    },
-
-    isEmailVerified: {
-      type: Boolean,
-      default: false,
-    },
-
-    mustChangePassword: {
-      type: Boolean,
-      default: false,
-    },
-
-    status: {
-      type: String,
-      enum: ["active", "suspended", "banned"],
-      default: "active",
-    },
-
-    role: {
-      type: String,
-      enum: ["User", "Admin"],
-      default: "User",
-    },
-
-    wishlist: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Product",
-      },
-    ],
-
-    addresses: {
-      type: [savedAddressSchema],
-      default: [],
-    },
-
-    resetToken: {
-      type: String,
-    },
-
-    resetTokenExpires: {
-      type: Date,
-    },
-
-    lastLoginAt: {
-      type: Date,
-    },
-    balance: { type: Number, default: 0, min: 0 },
-    cancellation: { type: Number, required: true, default: 5 },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true,
+    maxlength: 254,
+    index: true,
   },
-  {
-    timestamps: true,
-    collection: "users",
+  passwordHash: {
+    type: String,
+    required: true,
+    select: false,
   },
-);
+  firebaseUid: {
+    type: String,
+    unique: true,
+    sparse: true,
+    index: true,
+  },
+  role: {
+    type: String,
+    enum: ['STUDENT', 'INSTRUCTOR', 'ADMIN', 'SUPPORT', 'CONTENT_MANAGER', 'SUPER_ADMIN'],
+    default: 'STUDENT',
+    index: true,
+  },
+  permissions: {
+    type: [String],
+    default: [],
+  },
+  studentId: {
+    type: String,
+    unique: true,
+    sparse: true,
+    index: true,
+  },
+  avatarUrl: {
+    type: String,
+    default: '',
+  },
+  emailVerifiedAt: {
+    type: Date,
+    default: null,
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  lastLoginAt: {
+    type: Date,
+    default: null,
+  },
+  passwordChangedAt: {
+    type: Date,
+    default: null,
+  },
+  mustChangePassword: {
+    type: Boolean,
+    default: false,
+  },
+  resetTokenHash: {
+    type: String,
+    default: "",
+    select: false,
+  },
+  resetTokenExpires: {
+    type: Date,
+    default: null,
+  },
+  whatsapp: {
+    type: String,
+    default: "",
+    maxlength: 20,
+  },
+  location: {
+    type: String,
+    default: "",
+    maxlength: 120,
+  },
+  address: {
+    type: String,
+    default: "",
+    maxlength: 240,
+  },
+  city: {
+    type: String,
+    default: "",
+    maxlength: 80,
+  },
+  country: {
+    type: String,
+    default: "",
+    maxlength: 80,
+  },
+  occupation: {
+    type: String,
+    default: "",
+    maxlength: 120,
+  },
+  gender: {
+    type: String,
+    default: "",
+    maxlength: 40,
+  },
+  dateOfBirth: {
+    type: Date,
+    default: null,
+  },
+  referralSource: {
+    type: String,
+    default: "",
+    maxlength: 80,
+  },
+  termsAcceptedAt: {
+    type: Date,
+    default: null,
+  },
+  profileCompleted: {
+    type: Boolean,
+    default: true,
+  },
+}, schemaOptions);
 
+userSchema.set('toJSON', {
+  virtuals: true,
+  transform(_doc, ret) {
+    delete ret.passwordHash;
+    delete ret.__v;
+    return ret;
+  },
+});
 export const User = mongoose.models.User || mongoose.model("User", userSchema);

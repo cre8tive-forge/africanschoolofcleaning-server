@@ -306,14 +306,14 @@ router.post("/login", async (req, res) => {
       message: "Email and password are required",
     });
   }
-  // const captchaValid = await verifyRecaptcha(captchaToken);
+  const captchaValid = await verifyRecaptcha(captchaToken);
 
-  // if (!captchaValid) {
-  //   return res.status(401).json({
-  //     error: true,
-  //     message: "Recaptcha verification failed. Please try again",
-  //   });
-  // }
+  if (!captchaValid) {
+    return res.status(401).json({
+      error: true,
+      message: "Recaptcha verification failed. Please try again",
+    });
+  }
 
   try {
     const normalizedEmail = email.toLowerCase().trim();
