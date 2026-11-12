@@ -1,12 +1,12 @@
 import connectToDatabase from "./mongodb.js";
-import { seedCatalogue } from "./seedCatalogue.js";
+// import { seedCatalogue } from "./seedCatalogue.js";
 import { seedAcademic } from "./seedAcademic.js";
 import { seedSuperAdmin } from "./seedSuperAdmin.js";
 import { User } from "../models/User.js";
 import { Course } from "../models/Course.js";
 
 await connectToDatabase();
-await seedCatalogue();
+// await seedCatalogue();
 await seedAcademic();
 await seedSuperAdmin();
 

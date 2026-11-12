@@ -27,7 +27,7 @@ import adminRoute from "./routes/adminRoute.js";
 import staffRoute from "./routes/staffRoute.js";
 import identityRoute from "./routes/identityRoute.js";
 import { faqRoute, galleryRoute, newsletterRoute, timestampRoute } from "./routes/contentRoute.js";
-import { seedCatalogue } from "./library/seedCatalogue.js";
+// import { seedCatalogue } from "./library/seedCatalogue.js";
 import { seedAcademic } from "./library/seedAcademic.js";
 import { seedSuperAdmin } from "./library/seedSuperAdmin.js";
 import path from "path";
@@ -152,9 +152,9 @@ app.use((error, req, res, next) => {
 const startServer = async () => {
   try {
     await connectToDatabase();
-    await seedCatalogue();
-    await seedAcademic();
-    await seedSuperAdmin();
+    // await seedCatalogue();
+    // await seedAcademic();
+    // await seedSuperAdmin();
 
     await connectRedis();
 
