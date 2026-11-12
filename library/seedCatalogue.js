@@ -1,4 +1,4 @@
-import { courses, packages, cohorts } from "../../DATA/catalogue.js";
+import { courses, packages, cohorts } from "../../CLIENT/DATA/catalogue.js";
 import { Course } from "../models/Course.js";
 import { Package } from "../models/Package.js";
 import { Cohort } from "../models/Cohort.js";

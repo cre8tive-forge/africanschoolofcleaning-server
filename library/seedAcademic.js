@@ -64,43 +64,43 @@ export const seedAcademic = async () => {
     }
   }
 
-  const faqCount = await Faq.countDocuments({ status: "published" });
-  if (!faqCount) {
-    await Faq.insertMany([
-      {
-        question: "When can I mark attendance?",
-        answer:
-          "Online attendance is recorded when you join the class. Physical attendance can be confirmed in class. The percentage is calculated after each session ends, and only for the mode you enrolled in.",
-        category: "Attendance",
-        sortOrder: 1,
-        status: "published",
-      },
-      {
-        question: "When does the examination open?",
-        answer:
-          "Each exam has its own window on the cohort timetable. It stays closed until that window, and it also stays closed if your attendance is below the required level.",
-        category: "Exams",
-        sortOrder: 2,
-        status: "published",
-      },
-      {
-        question: "How are results calculated?",
-        answer:
-          "The current working rule is 50 percent examination, 30 percent continuous assessment, and 20 percent attendance. ASCES can change this before results are treated as final.",
-        category: "Results",
-        sortOrder: 3,
-        status: "published",
-      },
-      {
-        question: "Who can see the cohort chat?",
-        answer:
-          "Only students enrolled in that cohort, and ASCES staff. Phone numbers are not shown.",
-        category: "Cohort",
-        sortOrder: 4,
-        status: "published",
-      },
-    ]);
-  }
+  // const faqCount = await Faq.countDocuments({ status: "published" });
+  // if (!faqCount) {
+  //   await Faq.insertMany([
+  //     {
+  //       question: "When can I mark attendance?",
+  //       answer:
+  //         "Online attendance is recorded when you join the class. Physical attendance can be confirmed in class. The percentage is calculated after each session ends, and only for the mode you enrolled in.",
+  //       category: "Attendance",
+  //       sortOrder: 1,
+  //       status: "published",
+  //     },
+  //     {
+  //       question: "When does the examination open?",
+  //       answer:
+  //         "Each exam has its own window on the cohort timetable. It stays closed until that window, and it also stays closed if your attendance is below the required level.",
+  //       category: "Exams",
+  //       sortOrder: 2,
+  //       status: "published",
+  //     },
+  //     {
+  //       question: "How are results calculated?",
+  //       answer:
+  //         "The current working rule is 50 percent examination, 30 percent continuous assessment, and 20 percent attendance. ASCES can change this before results are treated as final.",
+  //       category: "Results",
+  //       sortOrder: 3,
+  //       status: "published",
+  //     },
+  //     {
+  //       question: "Who can see the cohort chat?",
+  //       answer:
+  //         "Only students enrolled in that cohort, and ASCES staff. Phone numbers are not shown.",
+  //       category: "Cohort",
+  //       sortOrder: 4,
+  //       status: "published",
+  //     },
+  //   ]);
+  // }
 
   if (sessions) {
     console.log(`Academic seed added ${sessions} classes.`);

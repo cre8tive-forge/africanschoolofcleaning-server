@@ -8,6 +8,7 @@ import { Assessment } from "../models/Assessment.js";
 import { Exam } from "../models/Exam.js";
 import { AssessmentSubmission } from "../models/AssessmentSubmission.js";
 import { slugify } from "../utils/slug.js";
+import { touch } from "../library/touchStamp.js";
 
 const router = express.Router();
 router.use(verifyToken);
@@ -74,6 +75,7 @@ router.post("/courses", requirePage("courses"), portalWriteLimiter, async (req, 
       modules: [],
       createdBy: req.admin._id,
     });
+    await touch("catalogue");
     return res.status(201).json({ message: "Course created.", course });
   } catch (error) {
     if (error?.code === 11000) {
@@ -92,6 +94,7 @@ router.patch("/courses/:id", requirePage("courses"), portalWriteLimiter, async (
     if (!course) return res.status(404).json({ error: true, message: "Course not found." });
     Object.assign(course, courseFields(req.body, course));
     await course.save();
+    await touch("catalogue");
     return res.json({ message: "Course updated.", course });
   } catch (error) {
     if (error?.code === 11000) {
@@ -118,6 +121,7 @@ router.post("/courses/:id/modules", requirePage("courses"), portalWriteLimiter, 
     lessons: [],
   });
   await course.save();
+  await touch("catalogue");
   return res.status(201).json({ message: "Module added.", course });
 });
 
@@ -182,6 +186,7 @@ router.post("/modules/:moduleId/lessons", requirePage("courses"), portalWriteLim
     isPreview: false,
   });
   await course.save();
+  await touch("catalogue");
   return res.status(201).json({ message: "Lesson added.", course });
 });
 

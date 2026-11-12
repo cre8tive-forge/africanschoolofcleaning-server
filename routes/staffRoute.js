@@ -13,6 +13,7 @@ import { Enrollment } from "../models/Enrollment.js";
 import { Course } from "../models/Course.js";
 import { prepareOrder } from "../library/prepareOrder.js";
 import { fulfillOrder } from "../library/fulfillOrder.js";
+import { touch } from "../library/touchStamp.js";
 import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
 import {
@@ -328,6 +329,7 @@ router.patch("/cohorts/:id", requirePage("cohorts"), portalWriteLimiter, async (
   }
   if (["DRAFT", "PUBLISHED", "CANCELLED"].includes(req.body?.status)) cohort.status = req.body.status;
   await cohort.save();
+  await touch("catalogue");
   await writeAudit(req, "COHORT_UPDATED", "Cohort", cohort._id);
   return res.json({ message: "Cohort updated.", cohort });
 });

@@ -5,15 +5,12 @@ import { Faq } from "../models/Faq.js";
 import Gallery from "../models/Gallery.js";
 import { Newsletter } from "../models/Newsletter.js";
 import { Timestamp } from "../models/Timestamp.js";
+import { touch } from "../library/touchStamp.js";
 import verifyToken from "../middleware/verifyToken.js";
 import { requireContent } from "../library/access.js";
-import { upload, uploadToCloudinary } from "../resources/multer.js";
+import { uploadToCloudinary, deleteFromCloudinary, galleryUpload } from "../resources/multer.js";
 import { checkoutRateLimiter } from "../middleware/checkoutRateLimiter.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
-
-const touch = async (type) => {
-  await Timestamp.updateOne({ type }, { $set: { updatedAt: new Date() } }, { upsert: true });
-};
 
 const welcome = `<p>Hello {{NAME}},</p><p>You are now on the ASCES Africa list. We will send news about courses, intakes, and school updates to this address.</p><p>ASCES Africa</p>`;
 
@@ -91,32 +88,83 @@ galleryRoute.get("/fetch/admin", verifyToken, requireContent, async (_req, res) 
   const items = await Gallery.find().sort({ createdAt: -1 }).lean();
   return res.json({ error: false, items });
 });
-galleryRoute.post("/store", verifyToken, requireContent, upload.single("image"), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: true, message: "Choose an image." });
-  const title = String(req.body?.title || "").trim().slice(0, 160);
-  const category = String(req.body?.category || "Campus").trim().slice(0, 80);
-  let uploaded;
-  try {
-    uploaded = await uploadToCloudinary(req.file.buffer, "asces-gallery");
-  } catch (error) {
-    return res.status(502).json({ error: true, message: "The image could not be stored. Check the media service and try again." });
-  }
-  await Gallery.create({
-    title,
-    description: String(req.body?.description || "").trim().slice(0, 500),
-    category,
-    image: { url: uploaded.url, publicId: uploaded.public_id, alt: title || category },
-    isPublished: req.body?.isPublished !== "false",
+const acceptGalleryFiles = (req, res, next) => {
+  galleryUpload.array("files", 12)(req, res, (error) => {
+    if (!error) return next();
+    const tooLarge = error.code === "LIMIT_FILE_SIZE";
+    return res.status(400).json({
+      error: true,
+      message: tooLarge
+        ? "Each video must be under 80 MB, and each image under 8 MB."
+        : error.message || "Those files could not be accepted.",
+    });
   });
+};
+
+galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, async (req, res) => {
+  const files = Array.isArray(req.files) ? req.files : [];
+  if (!files.length) return res.status(400).json({ error: true, message: "Choose at least one image or video." });
+  const sharedTitle = String(req.body?.title || "").trim().slice(0, 160);
+  const category = String(req.body?.category || "Campus").trim().slice(0, 80) || "Campus";
+  const description = String(req.body?.description || "").trim().slice(0, 500);
+  const isPublished = req.body?.isPublished !== "false";
+  let saved = 0;
+  let failed = 0;
+
+  for (const file of files) {
+    const isVideo = String(file.mimetype || "").startsWith("video/");
+    if (!isVideo && file.size > 8 * 1024 * 1024) {
+      failed += 1;
+      continue;
+    }
+    const fallbackTitle = String(file.originalname || "")
+      .replace(/\.[^.]+$/, "")
+      .trim()
+      .slice(0, 160);
+    try {
+      const uploaded = await uploadToCloudinary(file.buffer, "asces-gallery", 3, {
+        resourceType: isVideo ? "video" : "image",
+      });
+      const title = sharedTitle || fallbackTitle;
+      await Gallery.create({
+        title,
+        description,
+        category,
+        mediaType: isVideo ? "video" : "image",
+        image: { url: uploaded.url, publicId: uploaded.public_id, alt: title || category },
+        isPublished,
+      });
+      saved += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+
+  if (!saved) {
+    return res.status(502).json({
+      error: true,
+      message: "The files could not be stored. Check the media service and try again.",
+    });
+  }
+
   await touch("gallery");
   const items = await Gallery.find().sort({ createdAt: -1 }).lean();
-  return res.status(201).json({ error: false, message: "Image added to the gallery.", items });
+  const message = failed
+    ? `${saved} item${saved === 1 ? "" : "s"} added. ${failed} could not be stored.`
+    : saved === 1
+      ? "1 item added to the gallery."
+      : `${saved} items added to the gallery.`;
+  return res.status(201).json({ error: false, message, items });
 });
 galleryRoute.post("/delete", verifyToken, requireContent, async (req, res) => {
-  await Gallery.findByIdAndDelete(req.body?.id);
+  const item = await Gallery.findById(req.body?.id);
+  if (item?.image?.publicId) {
+    await deleteFromCloudinary(item.image.publicId, item.mediaType);
+  }
+  if (item) await item.deleteOne();
   await touch("gallery");
   const items = await Gallery.find().sort({ createdAt: -1 }).lean();
-  return res.json({ error: false, message: "Image removed.", items });
+  return res.json({ error: false, message: "Item removed.", items });
 });
 
 export const newsletterRoute = express.Router();

@@ -12,7 +12,7 @@ export const STAFF_PAGES = [
   { key: "support", label: "Support", roles: ["ADMIN", "SUPPORT"] },
 ];
 
-export const CONTENT_PAGES = ["blog", "gallery", "faqs", "newsletter"];
+export const CONTENT_PAGES = ["blog", "gallery", "faqs", "testimonials", "newsletter"];
 
 export const SUPER_ONLY = ["payments", "audit", "staff"];
 

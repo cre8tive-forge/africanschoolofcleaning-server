@@ -2,7 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import slugify from "slugify";
 import axios from "axios";
-import { Timestamp } from "../models/Timestamp.js";
+import { touch } from "../library/touchStamp.js";
 import verifyToken from "../middleware/verifyToken.js";
 import { requireContent } from "../library/access.js";
 import { upload, uploadToCloudinary } from "../resources/multer.js";
@@ -23,7 +23,7 @@ router.post(
   upload.fields([{ name: "thumbnail" }, { name: "images" }]),
   async (req, res) => {
     try {
-      const { title, author, excerpt, content, category, status } = req.body;
+      const { title, author, excerpt, content, category, status, featured } = req.body;
 
       const tags = parseArrayField(req.body.tags);
 
@@ -45,7 +45,7 @@ router.post(
 
       const resolvedStatus = status || "pending";
 
-      await Blog.create({
+      const created = await Blog.create({
         title,
         slug,
         author,
@@ -56,13 +56,15 @@ router.post(
         category: category || "General",
         tags,
         status: resolvedStatus,
+        featured: featured === "true",
         publishedAt: resolvedStatus === "published" ? new Date() : undefined,
       });
 
-      await Timestamp.updateMany(
-        { type: { $in: ["admin", "blog"] } },
-        { $set: { updatedAt: new Date() } },
-      );
+      if (created.featured) {
+        await Blog.updateMany({ _id: { $ne: created._id } }, { $set: { featured: false } });
+      }
+
+      await touch("blog");
 
       return res
         .status(201)
@@ -142,7 +144,7 @@ router.get("/edit/:id", verifyToken, isAdmin, async (req, res) => {
 
 router.get("/fetch/admin", verifyToken, isAdmin, async (req, res) => {
   try {
-    const blogs = await Blog.find().sort({ createdAt: -1 }).lean();
+    const blogs = await Blog.find().sort({ featured: -1, createdAt: -1 }).lean();
     res.status(200).json({ error: false, blogs });
   } catch (err) {
     console.error("Error fetching blogs:", err);
@@ -153,8 +155,8 @@ router.get("/fetch/admin", verifyToken, isAdmin, async (req, res) => {
 router.get("/fetch", async (req, res) => {
   try {
     const blogs = await Blog.find({ status: "published" })
-      .sort({ createdAt: -1 })
-      .limit(6);
+      .sort({ featured: -1, publishedAt: -1, createdAt: -1 })
+      .limit(48);
     res.status(200).json(blogs);
   } catch (err) {
     res.status(500).json({ error: true, message: "Failed to fetch blogs." });
@@ -188,6 +190,7 @@ router.put(
         content,
         category,
         status,
+        featured,
         existingImages,
         removeThumbnail,
       } = req.body;
@@ -207,7 +210,10 @@ router.put(
         thumbnail = undefined;
       }
 
-      const parsedExistingImages = JSON.parse(existingImages || "[]");
+      const parsedExistingImages =
+        existingImages === undefined
+          ? blog.images || []
+          : JSON.parse(existingImages || "[]");
 
       const newImages = await Promise.all(
         imageFiles.map((file) => uploadToCloudinary(file.buffer, "blogs")),
@@ -217,7 +223,7 @@ router.put(
       const wasPublished = blog.status === "published";
       const willBePublished = status === "published";
 
-      await Blog.findByIdAndUpdate(
+      const updated = await Blog.findByIdAndUpdate(
         id,
         {
           title,
@@ -229,6 +235,7 @@ router.put(
           thumbnail,
           images: finalImages,
           status: status || blog.status,
+          featured: featured === "true",
           ...(!wasPublished && willBePublished
             ? { publishedAt: new Date() }
             : {}),
@@ -236,10 +243,11 @@ router.put(
         { new: true, runValidators: true },
       );
 
-      await Timestamp.updateMany(
-        { type: { $in: ["admin", "blog"] } },
-        { $set: { updatedAt: new Date() } },
-      );
+      if (updated?.featured) {
+        await Blog.updateMany({ _id: { $ne: updated._id } }, { $set: { featured: false } });
+      }
+
+      await touch("blog");
 
       return res.status(200).json({
         error: false,
@@ -297,10 +305,7 @@ router.put("/status", verifyToken, isAdmin, async (req, res) => {
       { new: true },
     );
 
-    await Timestamp.updateMany(
-      { type: { $in: ["admin", "blog"] } },
-      { $set: { updatedAt: new Date() } },
-    );
+    await touch("blog");
 
     const blogs = await Blog.find().sort({ createdAt: -1 });
 
@@ -341,10 +346,7 @@ router.post("/delete", verifyToken, isAdmin, async (req, res) => {
 
     await BlogComment.deleteMany({ blog: blogId });
 
-    await Timestamp.updateMany(
-      { type: { $in: ["admin", "blog"] } },
-      { $set: { updatedAt: new Date() } },
-    );
+    await touch("blog");
 
     const blogs = await Blog.find().sort({ createdAt: -1 });
 
@@ -400,10 +402,7 @@ router.post("/comment/store", async (req, res) => {
 
     await BlogComment.create({ name, email, comment, country, blog: blogId });
 
-    await Timestamp.updateMany(
-      { type: { $in: ["admin", "blog"] } },
-      { $set: { updatedAt: new Date() } },
-    );
+    await touch("blog");
 
     return res.status(200).json({
       error: false,
@@ -462,10 +461,7 @@ router.put("/comment/status", verifyToken, isAdmin, async (req, res) => {
 
     await BlogComment.findByIdAndUpdate(commentId, { status }, { new: true });
 
-    await Timestamp.updateMany(
-      { type: { $in: ["admin", "blog"] } },
-      { $set: { updatedAt: new Date() } },
-    );
+    await touch("blog");
 
     const comments = await BlogComment.find()
       .sort({ createdAt: -1 })
@@ -507,10 +503,7 @@ router.post("/comment/delete", verifyToken, isAdmin, async (req, res) => {
         .json({ error: true, message: "Comment not found." });
     }
 
-    await Timestamp.updateMany(
-      { type: { $in: ["admin", "blog"] } },
-      { $set: { updatedAt: new Date() } },
-    );
+    await touch("blog");
 
     const comments = await BlogComment.find()
       .sort({ createdAt: -1 })
