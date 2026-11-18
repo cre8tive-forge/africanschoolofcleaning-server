@@ -27,7 +27,7 @@ const setAuthCookie = (res, token) => {
   res.cookie("auth_token", token, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: "lax",
+    sameSite: isProduction ? "none" : "lax",
     path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   });
@@ -202,7 +202,7 @@ router.post("/logout", (req, res) => {
   res.clearCookie("auth_token", {
     httpOnly: true,
     secure: isProduction,
-    sameSite: "lax",
+    sameSite: isProduction ? "none" : "lax",
     path: "/",
   });
   return res.json({ error: false, message: "You have signed out." });

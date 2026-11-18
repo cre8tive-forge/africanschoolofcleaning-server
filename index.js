@@ -56,11 +56,29 @@ const allowedOrigins = [
   "http://localhost:5174",
   "https://ascesafrica.vercel.app",
 ];
+
+const originAllowed = (origin) => {
+  const value = String(origin || "").toLowerCase();
+  if (allowedOrigins.includes(value)) return true;
+  try {
+    const url = new URL(value);
+    const preview =
+      url.protocol === "https:" &&
+      url.hostname.endsWith(".vercel.app") &&
+      (url.hostname.startsWith("africanschoolofcleaning") ||
+        url.hostname.startsWith("ascesafrica"));
+    return preview;
+  } catch {
+    return false;
+  }
+};
+
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin.toLowerCase())) {
+    if (!origin || originAllowed(origin)) {
       return callback(null, true);
     }
+    console.error("Origin not allowed:", origin);
     return callback(new Error("Origin not allowed"));
   },
   credentials: true,
