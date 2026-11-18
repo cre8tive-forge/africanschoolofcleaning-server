@@ -3,6 +3,7 @@ import express from "express";
 import axios from "axios";
 import { checkoutRateLimiter } from "../middleware/checkoutRateLimiter.js";
 import { fulfillOrder } from "../library/fulfillOrder.js";
+import { verifyConsultationReference } from "./consultationRoute.js";
 import { bankDetails, prepareOrder } from "../library/prepareOrder.js";
 import { Order } from "../models/Order.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
@@ -246,7 +247,12 @@ export const paystackWebhook = async (req, res) => {
     if (!valid) return res.sendStatus(401);
     const payload = JSON.parse(rawBody.toString("utf8"));
     if (payload.event === "charge.success" && payload.data?.reference) {
-      await verifyPaystack(payload.data.reference);
+      const reference = payload.data.reference;
+      if (String(reference).startsWith("ASCES-CON-")) {
+        await verifyConsultationReference(reference);
+      } else {
+        await verifyPaystack(reference);
+      }
     }
     return res.sendStatus(200);
   } catch (error) {

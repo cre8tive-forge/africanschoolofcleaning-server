@@ -87,8 +87,21 @@ export const prepareOrder = async (body, gateway) => {
     error.statusCode = 400;
     throw error;
   }
-  if (!cohort.learningModes.includes(learningMode)) {
+  if (offer.schoolSlug === "cleaning-business" && learningMode !== "ONLINE") {
+    const error = new Error("The School of Cleaning Business is online only.");
+    error.statusCode = 400;
+    throw error;
+  }
+  if (!cohort.learningModes.includes(learningMode) && offer.schoolSlug !== "professional-cleaning") {
     const error = new Error("That learning mode is not offered for this cohort.");
+    error.statusCode = 400;
+    throw error;
+  }
+  if (
+    offer.schoolSlug === "professional-cleaning" &&
+    !["ONLINE", "PHYSICAL"].includes(learningMode)
+  ) {
+    const error = new Error("Choose online or physical learning.");
     error.statusCode = 400;
     throw error;
   }

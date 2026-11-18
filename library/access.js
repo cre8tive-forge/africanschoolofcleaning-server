@@ -10,7 +10,11 @@ export const STAFF_PAGES = [
   { key: "assessments", label: "Assessments and exams", roles: ["ADMIN"] },
   { key: "attendance", label: "Attendance", roles: ["ADMIN", "INSTRUCTOR"] },
   { key: "support", label: "Support", roles: ["ADMIN", "SUPPORT"] },
+  { key: "consultations", label: "Consultations", roles: ["ADMIN"] },
+  { key: "contacts", label: "Contact messages", roles: ["ADMIN"] },
 ];
+
+const OPTIONAL_PAGES = new Set(["consultations", "contacts"]);
 
 export const CONTENT_PAGES = ["blog", "gallery", "faqs", "testimonials", "newsletter"];
 
@@ -34,7 +38,9 @@ export const allowedPages = (user) => {
   if (user.role === "ADMIN") {
     const granted = user.permissions?.length
       ? user.permissions
-      : STAFF_PAGES.filter((page) => page.roles.includes("ADMIN")).map((page) => page.key);
+      : STAFF_PAGES.filter((page) => page.roles.includes("ADMIN") && !OPTIONAL_PAGES.has(page.key)).map(
+          (page) => page.key,
+        );
     const pages = granted.filter((key) => assignable.has(key));
     if (!pages.includes("assessments")) pages.push("assessments");
     if (pages.includes("cohorts") && !pages.includes("classes")) pages.push("classes");

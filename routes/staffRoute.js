@@ -11,6 +11,9 @@ import { SupportTicket } from "../models/SupportTicket.js";
 import { AuditLog } from "../models/AuditLog.js";
 import { Enrollment } from "../models/Enrollment.js";
 import { Course } from "../models/Course.js";
+import { Contact } from "../models/Contact.js";
+import Consultation from "../models/Consultation.js";
+import { confirmConsultationPayment } from "./consultationRoute.js";
 import { prepareOrder } from "../library/prepareOrder.js";
 import { fulfillOrder } from "../library/fulfillOrder.js";
 import { touch } from "../library/touchStamp.js";
@@ -77,6 +80,12 @@ router.get("/overview", async (req, res) => {
   }
   if (pages.includes("support")) {
     stats.openTickets = await SupportTicket.countDocuments({ status: { $in: ["OPEN", "REPLIED"] } });
+  }
+  if (pages.includes("consultations")) {
+    stats.consultations = await Consultation.countDocuments({ paymentStatus: "paid", status: { $in: ["new", "contacted", "in-progress"] } });
+  }
+  if (pages.includes("contacts")) {
+    stats.contacts = await Contact.countDocuments({ status: "unread" });
   }
 
   const recentPayments = pages.includes("payments")
@@ -561,6 +570,58 @@ router.patch("/sessions/:id", requirePage("cohorts"), portalWriteLimiter, async 
       message: error.statusCode ? error.message : "The class could not be updated.",
     });
   }
+});
+
+router.get("/consultations", requirePage("consultations"), async (_req, res) => {
+  const consultations = await Consultation.find({})
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .select("-__v");
+  return res.json({ consultations });
+});
+
+router.patch("/consultations/:id", requirePage("consultations"), portalWriteLimiter, async (req, res) => {
+  const application = await Consultation.findById(req.params.id);
+  if (!application) return res.status(404).json({ error: true, message: "Consultation was not found." });
+
+  const statuses = ["awaiting-payment", "new", "contacted", "in-progress", "completed", "cancelled"];
+  if (req.body?.status && statuses.includes(req.body.status)) {
+    application.status = req.body.status;
+  }
+
+  if (req.body?.paymentStatus === "paid" && application.paymentStatus !== "paid") {
+    await confirmConsultationPayment(application);
+  } else {
+    await application.save();
+  }
+
+  await writeAudit(req, "CONSULTATION_UPDATED", "Consultation", application._id, {
+    status: application.status,
+    paymentStatus: application.paymentStatus,
+  });
+  return res.json({ message: "Consultation updated.", consultation: application });
+});
+
+router.get("/contacts", requirePage("contacts"), async (_req, res) => {
+  const contacts = await Contact.find({}).sort({ createdAt: -1 }).limit(200).select("-__v");
+  return res.json({ contacts });
+});
+
+router.patch("/contacts/:id", requirePage("contacts"), portalWriteLimiter, async (req, res) => {
+  const contact = await Contact.findById(req.params.id);
+  if (!contact) return res.status(404).json({ error: true, message: "Message was not found." });
+  const statuses = ["unread", "read", "replied", "archived"];
+  if (!statuses.includes(req.body?.status)) {
+    return res.status(400).json({ error: true, message: "Choose a valid message status." });
+  }
+  contact.status = req.body.status;
+  if (req.body.status === "replied") {
+    contact.repliedAt = new Date();
+    contact.repliedBy = req.user.sub;
+  }
+  await contact.save();
+  await writeAudit(req, "CONTACT_UPDATED", "Contact", contact._id, { status: contact.status });
+  return res.json({ message: "Message updated.", contact });
 });
 
 export default router;

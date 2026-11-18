@@ -91,6 +91,16 @@ const consultationSchema = new mongoose.Schema(
       enum: ["unpaid", "pending", "paid", "refunded"],
       default: "unpaid",
     },
+    paymentReference: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    gateway: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     calendlyEventUri: {
       type: String,
       trim: true,
@@ -118,7 +128,7 @@ const consultationSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["new", "contacted", "in-progress", "completed", "cancelled"],
+      enum: ["awaiting-payment", "new", "contacted", "in-progress", "completed", "cancelled"],
       default: "new",
     },
   },

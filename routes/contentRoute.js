@@ -101,19 +101,78 @@ const acceptGalleryFiles = (req, res, next) => {
   });
 };
 
+const youtubeLink = (value) => {
+  let raw = String(value || "").trim().slice(0, 500);
+  if (!raw) return "";
+  if (!/^https?:\/\//i.test(raw)) raw = `https://${raw}`;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  const host = parsed.hostname.replace(/^www\./, "");
+  const idOk = /^[\w-]{11}$/;
+  let id = "";
+  if (host === "youtu.be") {
+    id = parsed.pathname.split("/").filter(Boolean)[0] || "";
+  } else if (
+    host === "youtube.com" ||
+    host === "m.youtube.com" ||
+    host === "music.youtube.com" ||
+    host === "youtube-nocookie.com"
+  ) {
+    id = parsed.searchParams.get("v") || "";
+    if (!idOk.test(id)) {
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (["embed", "shorts", "live", "v"].includes(parts[0])) id = parts[1] || "";
+    }
+  }
+  return idOk.test(id) ? parsed.toString() : null;
+};
+
 galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, async (req, res) => {
   const files = Array.isArray(req.files) ? req.files : [];
-  if (!files.length) return res.status(400).json({ error: true, message: "Choose at least one image or video." });
   const sharedTitle = String(req.body?.title || "").trim().slice(0, 160);
   const category = String(req.body?.category || "Campus").trim().slice(0, 80) || "Campus";
   const description = String(req.body?.description || "").trim().slice(0, 500);
   const isPublished = req.body?.isPublished !== "false";
+  const mediaType = req.body?.mediaType === "video" ? "video" : "image";
+
+  if (mediaType === "video") {
+    const linked = youtubeLink(req.body?.videoUrl);
+    if (linked === null || !linked) {
+      return res.status(400).json({
+        error: true,
+        message: "Paste a YouTube link. Watch, Shorts, and youtu.be links all work.",
+      });
+    }
+    const title = sharedTitle || "Gallery video";
+    await Gallery.create({
+      title,
+      description,
+      category,
+      mediaType: "video",
+      image: { url: linked, publicId: "", alt: title || category },
+      isPublished,
+    });
+    await touch("gallery");
+    const items = await Gallery.find().sort({ createdAt: -1 }).lean();
+    return res.status(201).json({ error: false, message: "Video added to the gallery.", items });
+  }
+
+  if (!files.length) return res.status(400).json({ error: true, message: "Choose at least one image." });
   let saved = 0;
   let failed = 0;
 
   for (const file of files) {
     const isVideo = String(file.mimetype || "").startsWith("video/");
-    if (!isVideo && file.size > 8 * 1024 * 1024) {
+    if (isVideo) {
+      failed += 1;
+      continue;
+    }
+    if (file.size > 8 * 1024 * 1024) {
       failed += 1;
       continue;
     }
@@ -123,14 +182,14 @@ galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, asy
       .slice(0, 160);
     try {
       const uploaded = await uploadToCloudinary(file.buffer, "asces-gallery", 3, {
-        resourceType: isVideo ? "video" : "image",
+        resourceType: "image",
       });
       const title = sharedTitle || fallbackTitle;
       await Gallery.create({
         title,
         description,
         category,
-        mediaType: isVideo ? "video" : "image",
+        mediaType: "image",
         image: { url: uploaded.url, publicId: uploaded.public_id, alt: title || category },
         isPublished,
       });

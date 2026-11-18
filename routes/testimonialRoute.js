@@ -9,16 +9,32 @@ import { touch } from "../library/touchStamp.js";
 const router = express.Router();
 
 const mediaUpload = (req, res, next) => {
-  galleryUpload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "video", maxCount: 1 },
-  ])(req, res, (error) => {
+  galleryUpload.fields([{ name: "image", maxCount: 1 }])(req, res, (error) => {
     if (!error) return next();
     return res.status(400).json({
       error: true,
-      message: error.message || "The testimonial files could not be accepted.",
+      message: error.message || "The testimonial photo could not be accepted.",
     });
   });
+};
+
+const videoLink = (value) => {
+  let raw = String(value || "").trim().slice(0, 500);
+  if (!raw) return "";
+  if (!/^https?:\/\//i.test(raw)) raw = `https://${raw}`;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+};
+
+const replaceVideo = async (item, url) => {
+  if ((item.video?.url || "") === url) return;
+  if (item.video?.publicId) await deleteFromCloudinary(item.video.publicId, "video");
+  item.video = { url, publicId: "" };
 };
 
 const listAdmin = () => Testimonial.find().sort({ sortOrder: 1, createdAt: -1 }).lean();
@@ -41,23 +57,25 @@ router.post("/store", verifyToken, requireContent, mediaUpload, async (req, res)
   if (!name) return res.status(400).json({ error: true, message: "Enter the person's name." });
 
   const imageFile = req.files?.image?.[0];
-  const videoFile = req.files?.video?.[0];
   if (!imageFile) return res.status(400).json({ error: true, message: "Choose a photo." });
 
+  const linkedVideo = videoLink(req.body?.videoUrl);
+  if (linkedVideo === null) {
+    return res.status(400).json({
+      error: true,
+      message: "Paste a full video link, such as a YouTube URL.",
+    });
+  }
+
   let image;
-  let video = { url: "", publicId: "" };
   try {
     const uploadedImage = await uploadToCloudinary(imageFile.buffer, "asces-testimonials");
     image = { url: uploadedImage.url, publicId: uploadedImage.public_id };
-    if (videoFile) {
-      const uploadedVideo = await uploadToCloudinary(videoFile.buffer, "asces-testimonials", 3, {
-        resourceType: "video",
-      });
-      video = { url: uploadedVideo.url, publicId: uploadedVideo.public_id };
-    }
   } catch {
-    return res.status(502).json({ error: true, message: "The testimonial media could not be stored." });
+    return res.status(502).json({ error: true, message: "The testimonial photo could not be stored." });
   }
+
+  const video = { url: linkedVideo, publicId: "" };
 
   const status = req.body?.status === "published" ? "published" : "draft";
   await Testimonial.create({ name, role, quote, image, video, status });
@@ -79,27 +97,24 @@ router.put("/update", verifyToken, requireContent, mediaUpload, async (req, res)
   item.quote = String(req.body?.quote || "").trim().slice(0, 600);
   item.status = req.body?.status === "published" ? "published" : "draft";
 
+  const linkedVideo = videoLink(req.body?.videoUrl);
+  if (linkedVideo === null) {
+    return res.status(400).json({
+      error: true,
+      message: "Paste a full video link, such as a YouTube URL.",
+    });
+  }
+
   try {
     const imageFile = req.files?.image?.[0];
-    const videoFile = req.files?.video?.[0];
     if (imageFile) {
       if (item.image?.publicId) await deleteFromCloudinary(item.image.publicId, "image");
       const uploaded = await uploadToCloudinary(imageFile.buffer, "asces-testimonials");
       item.image = { url: uploaded.url, publicId: uploaded.public_id };
     }
-    if (videoFile) {
-      if (item.video?.publicId) await deleteFromCloudinary(item.video.publicId, "video");
-      const uploaded = await uploadToCloudinary(videoFile.buffer, "asces-testimonials", 3, {
-        resourceType: "video",
-      });
-      item.video = { url: uploaded.url, publicId: uploaded.public_id };
-    }
-    if (req.body?.removeVideo === "true" && !videoFile) {
-      if (item.video?.publicId) await deleteFromCloudinary(item.video.publicId, "video");
-      item.video = { url: "", publicId: "" };
-    }
+    await replaceVideo(item, linkedVideo);
   } catch {
-    return res.status(502).json({ error: true, message: "The testimonial media could not be stored." });
+    return res.status(502).json({ error: true, message: "The testimonial photo could not be stored." });
   }
 
   await item.save();

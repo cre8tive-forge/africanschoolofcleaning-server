@@ -27,9 +27,12 @@ import adminRoute from "./routes/adminRoute.js";
 import staffRoute from "./routes/staffRoute.js";
 import identityRoute from "./routes/identityRoute.js";
 import { faqRoute, galleryRoute, newsletterRoute, timestampRoute } from "./routes/contentRoute.js";
-// import { seedCatalogue } from "./library/seedCatalogue.js";
+import contactRoute from "./routes/contactRoute.js";
+import consultationRoute from "./routes/consultationRoute.js";
+import { seedCatalogue } from "./library/seedCatalogue.js";
 import { seedAcademic } from "./library/seedAcademic.js";
 import { seedSuperAdmin } from "./library/seedSuperAdmin.js";
+import { seedFaqs } from "./library/seedFaqs.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -120,6 +123,8 @@ app.use("/api/identity", identityRoute);
 app.use("/api/faq", faqRoute);
 app.use("/api/gallery", galleryRoute);
 app.use("/api/newsletter", newsletterRoute);
+app.use("/api/contact", contactRoute);
+app.use("/api/consultation", consultationRoute);
 app.use("/api/timestamp", timestampRoute);
 app.use((req, res) => {
   return res.status(404).json({
@@ -152,9 +157,10 @@ app.use((error, req, res, next) => {
 const startServer = async () => {
   try {
     await connectToDatabase();
-    // await seedCatalogue();
+    await seedCatalogue();
     // await seedAcademic();
     // await seedSuperAdmin();
+    await seedFaqs();
 
     await connectRedis();
 

@@ -21,7 +21,7 @@ export const connectRedis = async () => {
   console.log("Connecting to Redis....");
   if (!redisClient) {
     throw new Error(
-      "REDIS_URL is missing. Configure Redis before starting the server.",
+      "REDIS_URL is missing. Configure Redis before starting the server ❌.",
     );
   }
 
@@ -30,8 +30,8 @@ export const connectRedis = async () => {
   }
 
   if (!redisClient.isReady) {
-    throw new Error("Redis is not ready.");
+    throw new Error("Redis is not ready ❌.");
   }
 
-  console.log("Redis connected successfully.");
+  console.log("Redis connected successfully ✅.");
 };
