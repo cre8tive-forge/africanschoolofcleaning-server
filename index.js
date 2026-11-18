@@ -26,7 +26,12 @@ import portalRoute from "./routes/portalRoute.js";
 import adminRoute from "./routes/adminRoute.js";
 import staffRoute from "./routes/staffRoute.js";
 import identityRoute from "./routes/identityRoute.js";
-import { faqRoute, galleryRoute, newsletterRoute, timestampRoute } from "./routes/contentRoute.js";
+import {
+  faqRoute,
+  galleryRoute,
+  newsletterRoute,
+  timestampRoute,
+} from "./routes/contentRoute.js";
 import contactRoute from "./routes/contactRoute.js";
 import consultationRoute from "./routes/consultationRoute.js";
 import { seedCatalogue } from "./library/seedCatalogue.js";
@@ -36,7 +41,9 @@ import { seedFaqs } from "./library/seedFaqs.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
-dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env") });
+dotenv.config({
+  path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env"),
+});
 const app = express();
 const PORT = process.env.PORT || 5000;
 app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
@@ -47,6 +54,7 @@ const allowedOrigins = [
   "https://www.africanschoolofcleaning.com",
   "http://localhost:5173",
   "http://localhost:5174",
+  "https://ascesafrica.vercel.app",
 ];
 const corsOptions = {
   origin(origin, callback) {
@@ -100,7 +108,10 @@ app.use(
     limit: 300,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: true, message: "Too many requests. Please wait and try again." },
+    message: {
+      error: true,
+      message: "Too many requests. Please wait and try again.",
+    },
   }),
 );
 
