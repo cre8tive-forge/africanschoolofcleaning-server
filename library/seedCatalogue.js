@@ -1,5 +1,5 @@
-import { schools } from "../../CLIENT/src/data/curriculum.js";
-import { cohorts as catalogueCohorts } from "../../CLIENT/DATA/catalogue.js";
+import { schools } from "../data/curriculum.js";
+import { cohorts as catalogueCohorts } from "../data/cohorts.js";
 import { Course } from "../models/Course.js";
 import { Package } from "../models/Package.js";
 import { Cohort } from "../models/Cohort.js";

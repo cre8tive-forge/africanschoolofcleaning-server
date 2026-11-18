@@ -3,7 +3,7 @@ import connectToDatabase from "./mongodb.js";
 import { Course } from "../models/Course.js";
 import { Cohort } from "../models/Cohort.js";
 import { touch } from "./touchStamp.js";
-import { schools } from "../../CLIENT/src/data/curriculum.js";
+import { schools } from "../data/curriculum.js";
 
 const lesson = (title, sortOrder) => ({
   title: title.slice(0, 180),
