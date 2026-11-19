@@ -90,7 +90,7 @@ const sendConfirmation = async (application) => {
     to: application.email,
     subject: "Your ASCES consultation payment is confirmed",
     template: `<p>Hello {{NAME}},</p>
-      <p>We have received your payment of <strong>NGN 500,000</strong> for the Ultimate Elite Cleaning Consultation.</p>
+      <p>We have received your payment of <strong>NGN 500,000</strong> for the ultimate Elite Cleaning Consultation.</p>
       <p>Your reference is <strong>{{REFERENCE}}</strong>.</p>
       <p>The ASCES team will contact you at this email address with more information and the next steps for your consultation.</p>
       <p>ASCES Africa</p>`,

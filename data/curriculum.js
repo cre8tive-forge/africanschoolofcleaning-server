@@ -1487,6 +1487,17 @@ export const schools = [
   },
 ];
 
+const schoolOrder = [
+  "professional-cleaning",
+  "cleaning-business",
+  "professional-staff-development",
+  "environmental-sustainability",
+];
+
+schools.sort(
+  (left, right) => schoolOrder.indexOf(left.slug) - schoolOrder.indexOf(right.slug),
+);
+
 export const getSchool = (slug) => schools.find((school) => school.slug === slug) || null;
 
 export const getCurriculumCourse = (slug) => {
