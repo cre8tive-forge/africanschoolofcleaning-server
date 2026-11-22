@@ -37,9 +37,10 @@ const courseFields = (body, existing) => {
     error.statusCode = 400;
     throw error;
   }
-  const price = Number(body.price ?? existing?.price);
-  if (!Number.isFinite(price) || price < 0) {
-    const error = new Error("Enter a valid price in naira.");
+  const onlinePrice = Number(body.onlinePrice ?? body.price ?? existing?.onlinePrice ?? existing?.price);
+  const physicalPrice = Number(body.physicalPrice ?? existing?.physicalPrice ?? 0);
+  if (!Number.isFinite(onlinePrice) || onlinePrice < 0 || !Number.isFinite(physicalPrice) || physicalPrice < 0) {
+    const error = new Error("Enter a valid online and physical price in naira.");
     error.statusCode = 400;
     throw error;
   }
@@ -50,7 +51,10 @@ const courseFields = (body, existing) => {
     schoolSlug: school[1],
     shortDescription: String(body.shortDescription || "").trim().slice(0, 500),
     description: String(body.description || "").trim().slice(0, 8000),
-    price,
+    price: onlinePrice,
+    onlinePrice,
+    physicalPrice,
+    certificationTitle: String(body.certificationTitle || existing?.certificationTitle || "").trim().slice(0, 180),
     currency: "NGN",
     priceConfirmed: true,
     published: body.published === true || body.published === "true",

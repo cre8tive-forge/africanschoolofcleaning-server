@@ -1,12 +1,31 @@
 import { schools } from "../data/curriculum.js";
 import { cohorts as catalogueCohorts } from "../data/cohorts.js";
 import { Course } from "../models/Course.js";
+import { School } from "../models/School.js";
 import { Package } from "../models/Package.js";
 import { Cohort } from "../models/Cohort.js";
 import { Timestamp } from "../models/Timestamp.js";
 import { touch } from "./touchStamp.js";
 
 const FEE_MARKER = "cataloguefee20261118";
+const COHORT_MARKER = "cohortcalendar20261121";
+const PRICE_MARKER = "prices20261121";
+const SCHOOL_MARKER = "schoolprofile20261121";
+
+const professionalFees = {
+  "space-cleaning": 50000,
+  "carpet-cleaning": 40000,
+  "upholstery-cleaning": 40000,
+  "laundry-care": 40000,
+  "fumigation-pest-control": 40000,
+};
+
+const certificationBySchool = {
+  "professional-cleaning": "Become an ASCES Certified Professional Cleaner",
+  "cleaning-business": "Become an ASCES Certified Cleaning Business Professional",
+  "professional-staff-development": "Become an ASCES Certified Cleaning Team Leader",
+  "environmental-sustainability": "Become an ASCES Certified Green Cleaning Professional",
+};
 
 const businessFees = {
   "psychology-of-cleaning-business": 30000,
@@ -59,7 +78,7 @@ const lesson = (title, sortOrder) => ({
 
 const courseDocument = (school, course, index) => {
   const overview = String(course.overview || "").trim();
-  const price = businessFees[course.slug] || 0;
+  const price = professionalFees[course.slug] || businessFees[course.slug] || 0;
   return {
     slug: course.slug,
     title: String(course.title || "").slice(0, 180),
@@ -69,6 +88,9 @@ const courseDocument = (school, course, index) => {
     shortDescription: overview.slice(0, 240),
     description: overview,
     price,
+    onlinePrice: price,
+    physicalPrice: professionalFees[course.slug] || 0,
+    certificationTitle: `ASCES Certified ${String(course.title || "").slice(0, 140)}`,
     priceConfirmed: price > 0,
     currency: "NGN",
     duration: "One cohort",
@@ -97,11 +119,12 @@ const packages = [
     title: "Complete Professional Cleaning Course",
     school: "School of Professional Cleaning",
     schoolSlug: "professional-cleaning",
-    shortDescription: "The professional cleaning courses do not have a package price yet.",
-    description: "This package is not on sale. The individual courses in this school do not have a published fee.",
-    price: 0,
+    shortDescription: "Five School of Professional Cleaning courses for ₦140,000. Save ₦70,000.",
+    description:
+      "Taken separately these courses are ₦210,000. The package is ₦140,000, so you save ₦70,000. Pay for all courses and save ₦70,000.",
+    price: 140000,
     currency: "NGN",
-    priceConfirmed: false,
+    priceConfirmed: true,
     courseSlugs: [
       "space-cleaning",
       "carpet-cleaning",
@@ -109,9 +132,9 @@ const packages = [
       "laundry-care",
       "fumigation-pest-control",
     ],
-    published: false,
-    enrollmentOpen: false,
-    featured: false,
+    published: true,
+    enrollmentOpen: true,
+    featured: true,
     sortOrder: 6,
     iconKey: "book",
   },
@@ -180,11 +203,105 @@ export const seedCatalogue = async () => {
     }
   }
 
+  const cohortPass = !(await Timestamp.exists({ type: COHORT_MARKER }));
   for (const cohort of catalogueCohorts) {
     const existing = await Cohort.findOne({ slug: cohort.slug }).select("_id").lean();
-    if (existing) continue;
-    await Cohort.create(cohort);
-    inserted += 1;
+    if (!existing) {
+      await Cohort.create(cohort);
+      inserted += 1;
+      continue;
+    }
+    if (cohortPass) {
+      await Cohort.updateOne(
+        { slug: cohort.slug },
+        {
+          $set: {
+            name: cohort.name,
+            intake: cohort.intake,
+            registrationOpensAt: cohort.registrationOpensAt,
+            registrationClosesAt: cohort.registrationClosesAt,
+            startsAt: cohort.startsAt,
+            endsAt: cohort.endsAt,
+            timetable: cohort.timetable,
+          },
+        },
+      );
+      updated += 1;
+    }
+  }
+  if (cohortPass) await touch(COHORT_MARKER);
+
+  const pricePass = !(await Timestamp.exists({ type: PRICE_MARKER }));
+  if (pricePass) {
+    for (const [slug, amount] of Object.entries(professionalFees)) {
+      const result = await Course.updateOne(
+        { slug },
+        {
+          $set: {
+            price: amount,
+            onlinePrice: amount,
+            physicalPrice: amount,
+            priceConfirmed: true,
+          },
+        },
+      );
+      if (result.modifiedCount) updated += 1;
+    }
+    const packResult = await Package.updateOne(
+      { slug: "complete-professional-cleaning" },
+      {
+        $set: {
+          price: 140000,
+          priceConfirmed: true,
+          published: true,
+          enrollmentOpen: true,
+          shortDescription: "Five School of Professional Cleaning courses for ₦140,000. Save ₦70,000.",
+          description:
+            "Taken separately these courses are ₦210,000. The package is ₦140,000, so you save ₦70,000. Pay for all courses and save ₦70,000.",
+        },
+      },
+    );
+    if (packResult.modifiedCount) updated += 1;
+    await Course.updateMany(
+      { onlinePrice: { $in: [null, 0] }, price: { $gt: 0 } },
+      [{ $set: { onlinePrice: "$price" } }],
+    );
+    await touch(PRICE_MARKER);
+    await touch("catalogue");
+  }
+
+  const schoolPass = !(await Timestamp.exists({ type: SCHOOL_MARKER }));
+  for (const [index, school] of schools.entries()) {
+    const document = {
+      slug: school.slug,
+      title: school.title,
+      path: school.path || `/schools/${school.slug}`,
+      modes: school.modes || ["ONLINE"],
+      modeLabel: school.modeLabel || "Online",
+      introVideo: school.introVideo || "",
+      startsAt: school.startsAt || "",
+      paragraphs: school.paragraphs || [],
+      serviceListLabel: school.serviceListLabel || "",
+      serviceList: school.serviceList || [],
+      certificationTitle: certificationBySchool[school.slug] || `Become an ASCES Certified ${school.title} professional`,
+      certificationText: "This is the credential awarded when you complete this school and pass the assessment.",
+      sortOrder: index + 1,
+      published: true,
+    };
+    const existing = await School.findOne({ slug: school.slug }).select("_id").lean();
+    if (!existing) {
+      await School.create(document);
+      inserted += 1;
+      continue;
+    }
+    if (schoolPass) {
+      await School.updateOne({ slug: school.slug }, { $set: document });
+      updated += 1;
+    }
+  }
+  if (schoolPass) {
+    await touch(SCHOOL_MARKER);
+    await touch("school");
   }
 
   for (const pack of packages) {

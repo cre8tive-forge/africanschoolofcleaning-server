@@ -19,78 +19,78 @@ export const cohorts = [
     "timetable": [
       {
         "startsAt": "2026-11-01T00:00:00.000Z",
-        "title": "Payment phase opens",
-        "explanation": "Students pay to secure a place. Payment closes on 1 March 2027."
+        "title": "Payment phase",
+        "explanation": "November 2026 to 1 March 2027. Students make payment to secure their participation in the session."
       },
       {
         "startsAt": "2027-03-01T00:00:00.000Z",
         "title": "Registration",
-        "explanation": "Students complete the detailed registration and profile."
+        "explanation": "1–4 March 2027. Students complete the registration forms and clarification."
       },
       {
         "startsAt": "2027-03-05T00:00:00.000Z",
         "title": "Onboarding and orientation",
-        "explanation": "The course is released."
+        "explanation": "5 March 2027. The course is released for students to go through."
       },
       {
         "startsAt": "2027-03-05T00:00:00.000Z",
-        "title": "Course review",
-        "explanation": "Students study ahead of the webinars. Runs to 12 March 2027."
+        "title": "Course review and study period",
+        "explanation": "5–12 March 2027. Students go through their course materials in preparation for the webinars and subsequent learning activities."
       },
       {
         "startsAt": "2027-03-13T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "13 March 2027. First scheduled online webinar for the session."
       },
       {
         "startsAt": "2027-03-20T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "20 March 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-03-22T00:00:00.000Z",
         "title": "Physical class, phase 1",
-        "explanation": "First physical training period, through 27 March 2027."
+        "explanation": "22–27 March 2027. First scheduled physical training period."
       },
       {
         "startsAt": "2027-03-27T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "27 March 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-04-03T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "3 April 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-03T00:00:00.000Z",
         "title": "Physical class, phase 2",
-        "explanation": "Second physical training period, through 10 April 2027."
+        "explanation": "3–10 April 2027. Second scheduled physical training period."
       },
       {
         "startsAt": "2027-04-10T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "10 April 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Continuous assessment window, through 16 April 2027."
+        "explanation": "12–16 April 2027. Students undergo the scheduled assessment of their learning and practical knowledge."
       },
       {
-        "startsAt": "2027-04-19T00:00:00.000Z",
+        "startsAt": "2027-04-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Examination window, through 22 April 2027."
+        "explanation": "17–22 April 2027. Examination phase."
       },
       {
         "startsAt": "2027-04-23T00:00:00.000Z",
-        "title": "Results",
-        "explanation": "Marking and results, through 29 April 2027."
+        "title": "Examination marking and results release",
+        "explanation": "23–29 April 2027. Marking of exams and releasing of results."
       },
       {
         "startsAt": "2027-05-01T00:00:00.000Z",
         "title": "Certification",
-        "explanation": "Certificates for students who pass, through 7 May 2027."
+        "explanation": "1–7 May 2027. Certificates are given to the students who passed."
       }
     ]
   },
@@ -115,77 +115,77 @@ export const cohorts = [
       {
         "startsAt": "2027-05-01T00:00:00.000Z",
         "title": "Payment phase",
-        "explanation": "Payment runs through June 2027 and closes on 1 June 2027."
+        "explanation": "May to 1 June 2027. Students make payment to secure their participation in the session."
       },
       {
         "startsAt": "2027-06-01T00:00:00.000Z",
         "title": "Registration",
-        "explanation": "Detailed registration, 1–4 June 2027."
+        "explanation": "1–4 June 2027. Students complete the registration forms and clarification."
       },
       {
         "startsAt": "2027-06-05T00:00:00.000Z",
         "title": "Onboarding and orientation",
-        "explanation": "Course release."
+        "explanation": "5 June 2027. The course is released for students to go through."
       },
       {
         "startsAt": "2027-06-07T00:00:00.000Z",
-        "title": "Course review",
-        "explanation": "Study period through 11 June 2027."
+        "title": "Course review and study period",
+        "explanation": "7–11 June 2027. Students go through their course materials in preparation for the webinars and subsequent learning activities."
       },
       {
         "startsAt": "2027-06-12T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "12 June 2027. First scheduled online webinar for the session."
       },
       {
         "startsAt": "2027-06-19T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "19 June 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-06-21T00:00:00.000Z",
         "title": "Physical class, phase 1",
-        "explanation": "Through 26 June 2027."
+        "explanation": "21–26 June 2027. First scheduled physical training period."
       },
       {
         "startsAt": "2027-06-26T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "26 June 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-06-28T00:00:00.000Z",
         "title": "Physical class, phase 2",
-        "explanation": "Through 2 July 2027."
+        "explanation": "28 June–2 July 2027. Second scheduled physical training period."
       },
       {
         "startsAt": "2027-07-03T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "3 July 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-07-10T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "10 July 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-07-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Through 16 July 2027."
+        "explanation": "12–16 July 2027. Students undergo the scheduled assessment of their learning and practical knowledge."
       },
       {
-        "startsAt": "2027-07-19T00:00:00.000Z",
+        "startsAt": "2027-07-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Through 22 July 2027."
+        "explanation": "17–22 July 2027. Examination phase."
       },
       {
         "startsAt": "2027-07-23T00:00:00.000Z",
-        "title": "Results",
-        "explanation": "Marking and results."
+        "title": "Examination marking and results release",
+        "explanation": "23–24 July 2027. Marking of exams and releasing of results."
       },
       {
         "startsAt": "2027-07-26T00:00:00.000Z",
         "title": "Certification",
-        "explanation": "Through 31 July 2027."
+        "explanation": "26–31 July 2027. Certificates are given to the students who passed."
       }
     ]
   },
@@ -210,72 +210,77 @@ export const cohorts = [
       {
         "startsAt": "2027-07-01T00:00:00.000Z",
         "title": "Payment phase",
-        "explanation": "Payment closes on 1 September 2027."
+        "explanation": "Payment closes on 1 September 2027. Students make payment to secure their participation in the session."
       },
       {
         "startsAt": "2027-09-01T00:00:00.000Z",
         "title": "Registration",
-        "explanation": "Detailed registration, 1–4 September 2027."
+        "explanation": "1–4 September 2027. Students complete the registration forms and clarification."
       },
       {
         "startsAt": "2027-09-06T00:00:00.000Z",
         "title": "Onboarding and orientation",
-        "explanation": "Course release and study period through 10 September."
+        "explanation": "6 September 2027. The course is released for students to go through."
+      },
+      {
+        "startsAt": "2027-09-06T00:00:00.000Z",
+        "title": "Course review and study period",
+        "explanation": "6–10 September 2027. Students go through their course materials in preparation for the webinars and subsequent learning activities."
       },
       {
         "startsAt": "2027-09-11T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "11 September 2027. First scheduled online webinar for the session."
       },
       {
         "startsAt": "2027-09-18T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "18 September 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-09-20T00:00:00.000Z",
         "title": "Physical class, phase 1",
-        "explanation": "Through 25 September 2027."
+        "explanation": "20–25 September 2027. First scheduled physical training period."
       },
       {
         "startsAt": "2027-09-25T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "25 September 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-10-02T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "2 October 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-10-04T00:00:00.000Z",
         "title": "Physical class, phase 2",
-        "explanation": "Through 11 October 2027."
+        "explanation": "4–11 October 2027. Second scheduled physical training period."
       },
       {
         "startsAt": "2027-10-11T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "11 October 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-10-13T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Through 16 October 2027."
+        "explanation": "13–16 October 2027. Students undergo the scheduled assessment of their learning and practical knowledge."
       },
       {
         "startsAt": "2027-10-18T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Examination day."
+        "explanation": "18 October 2027. Examination phase."
       },
       {
         "startsAt": "2027-10-20T00:00:00.000Z",
-        "title": "Results",
-        "explanation": "Through 25 October 2027."
+        "title": "Examination marking and results release",
+        "explanation": "20–25 October 2027. Marking of exams and releasing of results."
       },
       {
         "startsAt": "2027-10-27T00:00:00.000Z",
         "title": "Certification",
-        "explanation": "Through 30 October 2027."
+        "explanation": "27–30 October 2027. Certificates are given to the students who passed."
       }
     ]
   },
@@ -293,48 +298,48 @@ export const cohorts = [
     "registrationOpensAt": "2027-03-02T00:00:00.000Z",
     "registrationClosesAt": "2027-03-14T23:59:59.000Z",
     "startsAt": "2027-03-14T00:00:00.000Z",
-    "endsAt": "2027-04-22T23:59:59.000Z",
+    "endsAt": "2027-04-17T23:59:59.000Z",
     "status": "PUBLISHED",
     "timetable": [
       {
         "startsAt": "2027-03-02T00:00:00.000Z",
         "title": "Payment phase",
-        "explanation": "Payment closes on 14 March 2027."
+        "explanation": "2–14 March 2027. Students make payment to secure their participation in the programme."
       },
       {
         "startsAt": "2027-03-14T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "14 March 2027. First scheduled online webinar."
       },
       {
         "startsAt": "2027-03-21T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "21 March 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-03-28T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "28 March 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-04-04T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "4 April 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-11T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "11 April 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Through 16 April 2027."
+        "explanation": "12–15 April 2027. Students undergo assessment."
       },
       {
-        "startsAt": "2027-04-19T00:00:00.000Z",
+        "startsAt": "2027-04-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Through 22 April 2027."
+        "explanation": "17 April 2027. Students sit for the exams."
       }
     ]
   },
@@ -352,48 +357,48 @@ export const cohorts = [
     "registrationOpensAt": "2027-06-15T00:00:00.000Z",
     "registrationClosesAt": "2027-06-18T23:59:59.000Z",
     "startsAt": "2027-09-12T00:00:00.000Z",
-    "endsAt": "2027-10-21T23:59:59.000Z",
+    "endsAt": "2027-10-16T23:59:59.000Z",
     "status": "PUBLISHED",
     "timetable": [
       {
         "startsAt": "2027-06-15T00:00:00.000Z",
         "title": "Payment phase",
-        "explanation": "Payment runs 15–18 June 2027."
+        "explanation": "15–18 June 2027. Students make payment to secure their participation in the programme."
       },
       {
         "startsAt": "2027-09-12T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "12 September 2027. First scheduled online webinar."
       },
       {
         "startsAt": "2027-09-19T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "19 September 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-09-26T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "26 September 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-10-03T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "3 October 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-10-10T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "10 October 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-10-11T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Through 14 October 2027."
+        "explanation": "11–14 October 2027. Students undergo assessment."
       },
       {
-        "startsAt": "2027-10-18T00:00:00.000Z",
+        "startsAt": "2027-10-16T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Through 21 October 2027."
+        "explanation": "16 October 2027. Students sit for the exams."
       }
     ]
   },
@@ -411,48 +416,48 @@ export const cohorts = [
     "registrationOpensAt": "2027-09-10T00:00:00.000Z",
     "registrationClosesAt": "2027-09-12T23:59:59.000Z",
     "startsAt": "2027-09-12T00:00:00.000Z",
-    "endsAt": "2027-10-22T23:59:59.000Z",
+    "endsAt": "2027-10-16T23:59:59.000Z",
     "status": "PUBLISHED",
     "timetable": [
       {
         "startsAt": "2027-09-10T00:00:00.000Z",
         "title": "Payment phase",
-        "explanation": "Payment runs 10–12 September 2027."
+        "explanation": "10–12 September 2027. Students make payment to secure their participation in the programme."
       },
       {
         "startsAt": "2027-09-12T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "12 September 2027. First scheduled online webinar."
       },
       {
         "startsAt": "2027-09-19T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "19 September 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-09-26T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "26 September 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-10-03T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "3 October 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-10-10T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "10 October 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-10-11T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Through 15 October 2027."
+        "explanation": "11–14 October 2027. Students undergo assessment."
       },
       {
-        "startsAt": "2027-10-18T00:00:00.000Z",
+        "startsAt": "2027-10-16T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Through 22 October 2027."
+        "explanation": "16 October 2027. Students sit for the exams."
       }
     ]
   },
@@ -476,78 +481,78 @@ export const cohorts = [
     "timetable": [
       {
         "startsAt": "2026-11-01T00:00:00.000Z",
-        "title": "Payment phase opens",
-        "explanation": "Students pay to secure a place. Payment closes on 1 March 2027."
+        "title": "Payment phase",
+        "explanation": "November 2026 to 1 March 2027. Students make payment to secure their participation in the session."
       },
       {
         "startsAt": "2027-03-01T00:00:00.000Z",
         "title": "Registration",
-        "explanation": "Students complete the detailed registration and profile."
+        "explanation": "1–4 March 2027. Students complete the registration forms and clarification."
       },
       {
         "startsAt": "2027-03-05T00:00:00.000Z",
         "title": "Onboarding and orientation",
-        "explanation": "The course is released."
+        "explanation": "5 March 2027. The course is released for students to go through."
       },
       {
         "startsAt": "2027-03-05T00:00:00.000Z",
-        "title": "Course review",
-        "explanation": "Students study ahead of the webinars. Runs to 12 March 2027."
+        "title": "Course review and study period",
+        "explanation": "5–12 March 2027. Students go through their course materials in preparation for the webinars and subsequent learning activities."
       },
       {
         "startsAt": "2027-03-13T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "13 March 2027. First scheduled online webinar for the session."
       },
       {
         "startsAt": "2027-03-20T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "20 March 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-03-22T00:00:00.000Z",
         "title": "Physical class, phase 1",
-        "explanation": "First physical training period, through 27 March 2027."
+        "explanation": "22–27 March 2027. First scheduled physical training period."
       },
       {
         "startsAt": "2027-03-27T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "27 March 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-04-03T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "3 April 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-03T00:00:00.000Z",
         "title": "Physical class, phase 2",
-        "explanation": "Second physical training period, through 10 April 2027."
+        "explanation": "3–10 April 2027. Second scheduled physical training period."
       },
       {
         "startsAt": "2027-04-10T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "10 April 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Continuous assessment window, through 16 April 2027."
+        "explanation": "12–16 April 2027. Students undergo the scheduled assessment of their learning and practical knowledge."
       },
       {
-        "startsAt": "2027-04-19T00:00:00.000Z",
+        "startsAt": "2027-04-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Examination window, through 22 April 2027."
+        "explanation": "17–22 April 2027. Examination phase."
       },
       {
         "startsAt": "2027-04-23T00:00:00.000Z",
-        "title": "Results",
-        "explanation": "Marking and results, through 29 April 2027."
+        "title": "Examination marking and results release",
+        "explanation": "23–29 April 2027. Marking of exams and releasing of results."
       },
       {
         "startsAt": "2027-05-01T00:00:00.000Z",
         "title": "Certification",
-        "explanation": "Certificates for students who pass, through 7 May 2027."
+        "explanation": "1–7 May 2027. Certificates are given to the students who passed."
       }
     ]
   },
@@ -582,12 +587,77 @@ export const cohorts = [
       {
         "startsAt": "2027-07-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Assessment window."
+        "explanation": "12–16 July 2027. Students undergo the scheduled assessment."
       },
       {
-        "startsAt": "2027-07-19T00:00:00.000Z",
+        "startsAt": "2027-07-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Examination window."
+        "explanation": "17–22 July 2027. Examination phase."
+      }
+    ]
+  },
+  {
+    "slug": "2027-professional-cleaning-4",
+    "name": "2027 Fourth Cohort",
+    "school": "School of Professional Cleaning",
+    "schoolSlug": "professional-cleaning",
+    "courseSlugs": [],
+    "year": 2027,
+    "intake": "FOURTH",
+    "learningModes": [
+      "ONLINE",
+      "PHYSICAL"
+    ],
+    "registrationOpensAt": "2027-10-01T00:00:00.000Z",
+    "registrationClosesAt": "2027-12-01T23:59:59.000Z",
+    "startsAt": "2027-12-06T00:00:00.000Z",
+    "endsAt": "2028-01-07T23:59:59.000Z",
+    "status": "PUBLISHED",
+    "timetable": [
+      {
+        "startsAt": "2027-10-01T00:00:00.000Z",
+        "title": "Payment phase",
+        "explanation": "1 October to 1 December 2027. Students make payment to secure their participation in the session."
+      },
+      {
+        "startsAt": "2027-12-01T00:00:00.000Z",
+        "title": "Registration",
+        "explanation": "1–4 December 2027. Students complete the registration forms and clarification."
+      },
+      {
+        "startsAt": "2027-12-06T00:00:00.000Z",
+        "title": "Onboarding and orientation",
+        "explanation": "6 December 2027. The course is released for students to go through."
+      },
+      {
+        "startsAt": "2027-12-06T00:00:00.000Z",
+        "title": "Course review and study period",
+        "explanation": "6–10 December 2027. Students go through their course materials in preparation for the webinars and subsequent learning activities."
+      },
+      {
+        "startsAt": "2027-12-11T00:00:00.000Z",
+        "title": "First webinar",
+        "explanation": "11 December 2027. First scheduled online webinar for the session."
+      },
+      {
+        "startsAt": "2027-12-18T00:00:00.000Z",
+        "title": "Second webinar",
+        "explanation": "18 December 2027. Second scheduled online webinar."
+      },
+      {
+        "startsAt": "2027-12-20T00:00:00.000Z",
+        "title": "Assessment and examination",
+        "explanation": "20–24 December 2027. Students undergo the scheduled assessment of their learning and practical knowledge, then the examination phase."
+      },
+      {
+        "startsAt": "2027-12-27T00:00:00.000Z",
+        "title": "Examination marking and results release",
+        "explanation": "27–31 December 2027. Marking of exams and releasing of results."
+      },
+      {
+        "startsAt": "2028-01-01T00:00:00.000Z",
+        "title": "Certification",
+        "explanation": "1–7 January 2028. Certificates are given to the students who passed."
       }
     ]
   },
@@ -611,78 +681,78 @@ export const cohorts = [
     "timetable": [
       {
         "startsAt": "2026-11-01T00:00:00.000Z",
-        "title": "Payment phase opens",
-        "explanation": "Students pay to secure a place. Payment closes on 1 March 2027."
+        "title": "Payment phase",
+        "explanation": "November 2026 to 1 March 2027. Students make payment to secure their participation in the session."
       },
       {
         "startsAt": "2027-03-01T00:00:00.000Z",
         "title": "Registration",
-        "explanation": "Students complete the detailed registration and profile."
+        "explanation": "1–4 March 2027. Students complete the registration forms and clarification."
       },
       {
         "startsAt": "2027-03-05T00:00:00.000Z",
         "title": "Onboarding and orientation",
-        "explanation": "The course is released."
+        "explanation": "5 March 2027. The course is released for students to go through."
       },
       {
         "startsAt": "2027-03-05T00:00:00.000Z",
-        "title": "Course review",
-        "explanation": "Students study ahead of the webinars. Runs to 12 March 2027."
+        "title": "Course review and study period",
+        "explanation": "5–12 March 2027. Students go through their course materials in preparation for the webinars and subsequent learning activities."
       },
       {
         "startsAt": "2027-03-13T00:00:00.000Z",
         "title": "First webinar",
-        "explanation": "First scheduled online webinar."
+        "explanation": "13 March 2027. First scheduled online webinar for the session."
       },
       {
         "startsAt": "2027-03-20T00:00:00.000Z",
         "title": "Second webinar",
-        "explanation": "Second scheduled online webinar."
+        "explanation": "20 March 2027. Second scheduled online webinar."
       },
       {
         "startsAt": "2027-03-22T00:00:00.000Z",
         "title": "Physical class, phase 1",
-        "explanation": "First physical training period, through 27 March 2027."
+        "explanation": "22–27 March 2027. First scheduled physical training period."
       },
       {
         "startsAt": "2027-03-27T00:00:00.000Z",
         "title": "Third webinar",
-        "explanation": "Third scheduled online webinar."
+        "explanation": "27 March 2027. Third scheduled online webinar."
       },
       {
         "startsAt": "2027-04-03T00:00:00.000Z",
         "title": "Fourth webinar",
-        "explanation": "Fourth scheduled online webinar."
+        "explanation": "3 April 2027. Fourth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-03T00:00:00.000Z",
         "title": "Physical class, phase 2",
-        "explanation": "Second physical training period, through 10 April 2027."
+        "explanation": "3–10 April 2027. Second scheduled physical training period."
       },
       {
         "startsAt": "2027-04-10T00:00:00.000Z",
         "title": "Fifth webinar",
-        "explanation": "Fifth scheduled online webinar."
+        "explanation": "10 April 2027. Fifth scheduled online webinar."
       },
       {
         "startsAt": "2027-04-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Continuous assessment window, through 16 April 2027."
+        "explanation": "12–16 April 2027. Students undergo the scheduled assessment of their learning and practical knowledge."
       },
       {
-        "startsAt": "2027-04-19T00:00:00.000Z",
+        "startsAt": "2027-04-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Examination window, through 22 April 2027."
+        "explanation": "17–22 April 2027. Examination phase."
       },
       {
         "startsAt": "2027-04-23T00:00:00.000Z",
-        "title": "Results",
-        "explanation": "Marking and results, through 29 April 2027."
+        "title": "Examination marking and results release",
+        "explanation": "23–29 April 2027. Marking of exams and releasing of results."
       },
       {
         "startsAt": "2027-05-01T00:00:00.000Z",
         "title": "Certification",
-        "explanation": "Certificates for students who pass, through 7 May 2027."
+        "explanation": "1–7 May 2027. Certificates are given to the students who passed."
       }
     ]
   },
@@ -717,12 +787,12 @@ export const cohorts = [
       {
         "startsAt": "2027-07-12T00:00:00.000Z",
         "title": "Assessment",
-        "explanation": "Assessment window."
+        "explanation": "12–16 July 2027. Students undergo the scheduled assessment."
       },
       {
-        "startsAt": "2027-07-19T00:00:00.000Z",
+        "startsAt": "2027-07-17T00:00:00.000Z",
         "title": "Examination",
-        "explanation": "Examination window."
+        "explanation": "17–22 July 2027. Examination phase."
       }
     ]
   }

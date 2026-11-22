@@ -78,6 +78,11 @@ const consultationSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    facebook: { type: String, trim: true, default: "" },
+    instagram: { type: String, trim: true, default: "" },
+    tiktok: { type: String, trim: true, default: "" },
+    linkedin: { type: String, trim: true, default: "" },
+    website: { type: String, trim: true, default: "" },
     consultationFee: {
       type: Number,
       default: 500000,

@@ -21,7 +21,18 @@ const orderSchema = new mongoose.Schema(
     lastName: { type: String, required: true, trim: true, maxlength: 80 },
     whatsapp: { type: String, required: true, trim: true, maxlength: 20 },
     location: { type: String, required: true, trim: true, maxlength: 120 },
-    kind: { type: String, enum: ["COURSE", "PACKAGE"], required: true },
+    kind: { type: String, enum: ["COURSE", "PACKAGE", "CART"], required: true },
+    items: {
+      type: [
+        {
+          courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course" },
+          title: { type: String, default: "" },
+          learningMode: { type: String, enum: ["ONLINE", "PHYSICAL"] },
+          amount: { type: Number, min: 0, default: 0 },
+        },
+      ],
+      default: [],
+    },
     courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
     packageId: { type: mongoose.Schema.Types.ObjectId, ref: "Package", default: null },
     cohortId: { type: mongoose.Schema.Types.ObjectId, ref: "Cohort", required: true },

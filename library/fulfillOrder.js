@@ -116,22 +116,27 @@ export const fulfillOrder = async (reference) => {
     await user.save();
   }
 
-  for (const item of courseDocs) {
+  const lines = order.kind === "CART" && order.items?.length
+    ? order.items.map((item) => ({ courseId: item.courseId, learningMode: item.learningMode }))
+    : courseDocs.map((item) => ({ courseId: item._id, learningMode: order.learningMode }));
+
+  for (const item of lines) {
+    if (!item.courseId) continue;
     await Enrollment.updateOne(
       {
         userId: user._id,
-        courseId: item._id,
+        courseId: item.courseId,
         cohortId: cohort._id,
-        learningMode: order.learningMode,
+        learningMode: item.learningMode,
       },
       {
         $setOnInsert: {
           userId: user._id,
-          courseId: item._id,
+          courseId: item.courseId,
           cohortId: cohort._id,
           packageId: pack?._id || null,
           orderId: order._id,
-          learningMode: order.learningMode,
+          learningMode: item.learningMode,
           status: "ACTIVE",
           enrolledAt: new Date(),
         },
@@ -145,7 +150,9 @@ export const fulfillOrder = async (reference) => {
   order.accountCreated = accountCreated;
   order.paidAt = new Date();
 
-  const title = pack?.title || course?.title || "ASCES course";
+  const title = order.kind === "CART"
+    ? order.items.map((item) => item.title).filter(Boolean).join(", ")
+    : pack?.title || course?.title || "ASCES course";
 
   try {
     await sendTemplateEmail({

@@ -301,4 +301,59 @@ router.post("/verify", formLimiter, async (req, res) => {
   }
 });
 
+router.post("/store", formLimiter, async (req, res) => {
+  const parsed = applicationFrom(req.body);
+  if (parsed.error) return res.status(400).json({ error: true, message: parsed.error });
+  const social = {
+    facebook: text(req.body?.facebook, 200),
+    instagram: text(req.body?.instagram, 200),
+    tiktok: text(req.body?.tiktok, 200),
+    linkedin: text(req.body?.linkedin, 200),
+    website: text(req.body?.website, 300),
+  };
+  const application = await Consultation.create({
+    ...parsed.value,
+    ...social,
+    consultationFee: 0,
+    paymentStatus: "unpaid",
+    status: "new",
+  });
+  const school = inbox();
+  const details = `<p>Name: {{NAME}}<br/>Email: {{EMAIL}}<br/>WhatsApp: {{PHONE}}<br/>Company: {{COMPANY}}<br/>Website: {{WEBSITE}}<br/>Facebook: {{FACEBOOK}}<br/>Instagram: {{INSTAGRAM}}<br/>TikTok: {{TIKTOK}}<br/>LinkedIn: {{LINKEDIN}}</p><p>{{CHALLENGES}}</p>`;
+  const variables = {
+    NAME: application.fullName,
+    EMAIL: application.email,
+    PHONE: application.whatsappNumber,
+    COMPANY: application.companyName,
+    WEBSITE: application.website || "Not provided",
+    FACEBOOK: application.facebook || "Not provided",
+    INSTAGRAM: application.instagram || "Not provided",
+    TIKTOK: application.tiktok || "Not provided",
+    LINKEDIN: application.linkedin || "Not provided",
+    CHALLENGES: application.mainChallenges,
+  };
+  try {
+    await sendTemplateEmail({
+      to: application.email,
+      subject: "We received your ASCES consultation request",
+      template: `<p>Hello {{NAME}},</p><p>Thank you for applying for an ASCES consultation. We will review your application and then arrange a call with you to discuss the next step.</p><p>ASCES Africa</p>`,
+      variables,
+    });
+  } catch (error) {
+    console.error("Consultation applicant email failed:", error.message);
+  }
+  if (validator.isEmail(school)) {
+    sendTemplateEmail({
+      to: school,
+      subject: `Consultation request: ${application.companyName}`,
+      template: details,
+      variables,
+    }).catch(() => {});
+  }
+  return res.status(201).json({
+    error: false,
+    message: "Your consultation request has been received. We will review it and contact you.",
+  });
+});
+
 export default router;

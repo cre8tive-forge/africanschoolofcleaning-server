@@ -12,6 +12,8 @@ export const STAFF_PAGES = [
   { key: "support", label: "Support", roles: ["ADMIN", "SUPPORT"] },
   { key: "consultations", label: "Consultations", roles: ["ADMIN"] },
   { key: "contacts", label: "Contact messages", roles: ["ADMIN"] },
+  { key: "schools", label: "Schools", roles: ["ADMIN"] },
+  { key: "free-learning", label: "Free lessons", roles: ["ADMIN"] },
 ];
 
 const OPTIONAL_PAGES = new Set(["consultations", "contacts"]);
@@ -43,6 +45,8 @@ export const allowedPages = (user) => {
         );
     const pages = granted.filter((key) => assignable.has(key));
     if (!pages.includes("assessments")) pages.push("assessments");
+    if (!pages.includes("schools")) pages.push("schools");
+    if (!pages.includes("free-learning")) pages.push("free-learning");
     if (pages.includes("cohorts") && !pages.includes("classes")) pages.push("classes");
     return pages;
   }

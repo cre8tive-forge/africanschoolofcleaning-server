@@ -14,6 +14,9 @@ import { Course } from "../models/Course.js";
 import { Contact } from "../models/Contact.js";
 import Consultation from "../models/Consultation.js";
 import { confirmConsultationPayment } from "./consultationRoute.js";
+import { School } from "../models/School.js";
+import { FreeLesson } from "../models/FreeLesson.js";
+import { FreeLead } from "../models/FreeLead.js";
 import { prepareOrder } from "../library/prepareOrder.js";
 import { fulfillOrder } from "../library/fulfillOrder.js";
 import { touch } from "../library/touchStamp.js";
@@ -622,6 +625,84 @@ router.patch("/contacts/:id", requirePage("contacts"), portalWriteLimiter, async
   await contact.save();
   await writeAudit(req, "CONTACT_UPDATED", "Contact", contact._id, { status: contact.status });
   return res.json({ message: "Message updated.", contact });
+});
+
+router.get("/schools", requirePage("schools"), async (_req, res) => {
+  const [schools, courses] = await Promise.all([
+    School.find({}).sort({ sortOrder: 1, title: 1 }),
+    Course.find({}).sort({ title: 1 }).select("title slug schoolSlug price onlinePrice physicalPrice"),
+  ]);
+  return res.json({ schools, courses });
+});
+
+router.patch("/schools/:id", requirePage("schools"), portalWriteLimiter, async (req, res) => {
+  const school = await School.findById(req.params.id);
+  if (!school) return res.status(404).json({ error: true, message: "School was not found." });
+  const fields = ["title", "modeLabel", "introVideo", "startsAt", "serviceListLabel", "certificationTitle", "certificationText"];
+  for (const field of fields) {
+    if (req.body?.[field] != null) school[field] = clean(req.body[field], field === "certificationText" ? 500 : 180);
+  }
+  if (Array.isArray(req.body?.paragraphs)) {
+    school.paragraphs = req.body.paragraphs.map((item) => clean(item, 2000)).filter(Boolean).slice(0, 8);
+  }
+  if (Array.isArray(req.body?.serviceList)) {
+    school.serviceList = req.body.serviceList.map((item) => clean(item, 240)).filter(Boolean).slice(0, 12);
+  }
+  if (Array.isArray(req.body?.modes)) {
+    school.modes = req.body.modes.filter((item) => ["ONLINE", "PHYSICAL"].includes(item));
+  }
+  await school.save();
+  if (Array.isArray(req.body?.courseIds)) {
+    await Course.updateMany(
+      { _id: { $in: req.body.courseIds } },
+      { $set: { schoolSlug: school.slug, school: school.title } },
+    );
+    await touch("catalogue");
+  }
+  await touch("school");
+  await writeAudit(req, "SCHOOL_UPDATED", "School", school._id);
+  return res.json({ message: "School saved.", school });
+});
+
+router.get("/free-lessons", requirePage("free-learning"), async (_req, res) => {
+  const lessons = await FreeLesson.find({}).sort({ sortOrder: 1, createdAt: -1 });
+  const leads = await FreeLead.find({}).sort({ createdAt: -1 }).limit(200);
+  return res.json({ lessons, leads });
+});
+
+router.post("/free-lessons", requirePage("free-learning"), portalWriteLimiter, async (req, res) => {
+  const title = clean(req.body?.title, 180);
+  const youtubeUrl = clean(req.body?.youtubeUrl, 400);
+  if (title.length < 2 || !youtubeUrl) {
+    return res.status(400).json({ error: true, message: "Enter a title and a YouTube link." });
+  }
+  const lesson = await FreeLesson.create({
+    title,
+    youtubeUrl,
+    description: clean(req.body?.description, 500),
+    published: req.body?.published !== false,
+    sortOrder: Number(req.body?.sortOrder) || 0,
+  });
+  await touch("lesson");
+  return res.status(201).json({ message: "Lesson saved.", lesson });
+});
+
+router.patch("/free-lessons/:id", requirePage("free-learning"), portalWriteLimiter, async (req, res) => {
+  const lesson = await FreeLesson.findById(req.params.id);
+  if (!lesson) return res.status(404).json({ error: true, message: "Lesson was not found." });
+  if (req.body?.title) lesson.title = clean(req.body.title, 180);
+  if (req.body?.youtubeUrl) lesson.youtubeUrl = clean(req.body.youtubeUrl, 400);
+  if (req.body?.description != null) lesson.description = clean(req.body.description, 500);
+  if (req.body?.published != null) lesson.published = Boolean(req.body.published);
+  await lesson.save();
+  await touch("lesson");
+  return res.json({ message: "Lesson updated.", lesson });
+});
+
+router.delete("/free-lessons/:id", requirePage("free-learning"), portalWriteLimiter, async (req, res) => {
+  await FreeLesson.findByIdAndDelete(req.params.id);
+  await touch("lesson");
+  return res.json({ message: "Lesson removed." });
 });
 
 export default router;
