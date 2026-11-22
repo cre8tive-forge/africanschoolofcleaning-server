@@ -17,7 +17,9 @@ import { confirmConsultationPayment } from "./consultationRoute.js";
 import { School } from "../models/School.js";
 import { FreeLesson } from "../models/FreeLesson.js";
 import { FreeLead } from "../models/FreeLead.js";
+import { Waitlist } from "../models/Waitlist.js";
 import { prepareOrder } from "../library/prepareOrder.js";
+import { galleryUpload, uploadToCloudinary, deleteFromCloudinary } from "../resources/multer.js";
 import { fulfillOrder } from "../library/fulfillOrder.js";
 import { touch } from "../library/touchStamp.js";
 import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
@@ -605,6 +607,11 @@ router.patch("/consultations/:id", requirePage("consultations"), portalWriteLimi
   return res.json({ message: "Consultation updated.", consultation: application });
 });
 
+router.get("/waitlist", requirePage("waitlist"), async (_req, res) => {
+  const entries = await Waitlist.find({}).sort({ createdAt: -1 }).limit(500).select("-__v");
+  return res.json({ entries });
+});
+
 router.get("/contacts", requirePage("contacts"), async (_req, res) => {
   const contacts = await Contact.find({}).sort({ createdAt: -1 }).limit(200).select("-__v");
   return res.json({ contacts });
@@ -662,6 +669,27 @@ router.patch("/schools/:id", requirePage("schools"), portalWriteLimiter, async (
   await touch("school");
   await writeAudit(req, "SCHOOL_UPDATED", "School", school._id);
   return res.json({ message: "School saved.", school });
+});
+
+router.post("/schools/:id/video", requirePage("schools"), portalWriteLimiter, (req, res, next) => {
+  galleryUpload.single("video")(req, res, (error) => {
+    if (!error) return next();
+    return res.status(400).json({ error: true, message: error.message || "The video could not be accepted." });
+  });
+}, async (req, res) => {
+  const school = await School.findById(req.params.id);
+  if (!school) return res.status(404).json({ error: true, message: "School was not found." });
+  if (!req.file) return res.status(400).json({ error: true, message: "Choose a portrait video." });
+  try {
+    const uploaded = await uploadToCloudinary(req.file.buffer, "asces-schools", 2, { resourceType: "video" });
+    if (school.portraitVideo?.publicId) await deleteFromCloudinary(school.portraitVideo.publicId, "video");
+    school.portraitVideo = { url: uploaded.url, publicId: uploaded.public_id };
+    await school.save();
+    await touch("school");
+    return res.json({ message: "School video saved.", school });
+  } catch {
+    return res.status(502).json({ error: true, message: "The video could not be stored." });
+  }
 });
 
 router.get("/free-lessons", requirePage("free-learning"), async (_req, res) => {

@@ -34,7 +34,10 @@ import {
 } from "./routes/contentRoute.js";
 import contactRoute from "./routes/contactRoute.js";
 import consultationRoute from "./routes/consultationRoute.js";
+import eventRoute from "./routes/eventRoute.js";
+import waitlistRoute from "./routes/waitlistRoute.js";
 import { seedCatalogue } from "./library/seedCatalogue.js";
+import { clearTestimonialPhotos } from "./routes/testimonialRoute.js";
 import { seedAcademic } from "./library/seedAcademic.js";
 import { seedSuperAdmin } from "./library/seedSuperAdmin.js";
 import { seedFaqs } from "./library/seedFaqs.js";
@@ -55,6 +58,7 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
   "https://ascesafrica.vercel.app",
+  "https://africanschoolofcleaning.vercel.app",
 ];
 
 const originAllowed = (origin) => {
@@ -154,6 +158,8 @@ app.use("/api/gallery", galleryRoute);
 app.use("/api/newsletter", newsletterRoute);
 app.use("/api/contact", contactRoute);
 app.use("/api/consultation", consultationRoute);
+app.use("/api/events", eventRoute);
+app.use("/api/waitlist", waitlistRoute);
 app.use("/api/timestamp", timestampRoute);
 app.use((req, res) => {
   return res.status(404).json({
@@ -187,6 +193,7 @@ const startServer = async () => {
   try {
     await connectToDatabase();
     await seedCatalogue();
+    await clearTestimonialPhotos();
     // await seedAcademic();
     // await seedSuperAdmin();
     await seedFaqs();

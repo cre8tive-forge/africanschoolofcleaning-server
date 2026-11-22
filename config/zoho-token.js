@@ -4,11 +4,11 @@ dotenv.config();
 
 
 async function getRefreshToken() {
-  const CLIENT_ID = '1000.0X19Q5AH3GCQ9O3DZA7ATKHHYOLTVX';
-  const CLIENT_SECRET = 'f95c1fdd4deba835c5559861d6988e83d8ba4a2cd5';
+  const CLIENT_ID = '1000.ZG45HQT3JS7L0NTL5161DFFZRH2SKX';
+  const CLIENT_SECRET = '46127afffd5e775ec101300906bdcda0b262575e97';
   const REDIRECT_URI = "http://localhost:5173/callback";
   const CODE =
-    "1000.c5e57dd15bf760d726222e04bf9b8120.58bb21a1b71b4aa87f47e5271f8f300f";
+    "1000.0076687a0bc6ba7589519da5226203f3.e3f559abc06953782f06d3f54a7c28c2";
 
   try {
     const response = await axios.post(

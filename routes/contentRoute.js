@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import validator from "validator";
 import { Faq } from "../models/Faq.js";
 import Gallery from "../models/Gallery.js";
+import { Course } from "../models/Course.js";
 import { Newsletter } from "../models/Newsletter.js";
 import { Timestamp } from "../models/Timestamp.js";
 import { touch } from "../library/touchStamp.js";
@@ -79,7 +80,36 @@ faqRoute.post("/delete", verifyToken, requireContent, async (req, res) => {
   return res.json({ error: false, message: "FAQ deleted.", faqs });
 });
 
+const SCHOOL_SLUGS = new Set([
+  "professional-cleaning",
+  "cleaning-business",
+  "professional-staff-development",
+  "environmental-sustainability",
+]);
+
+const placementFrom = async (body) => {
+  const schoolSlug = String(body?.schoolSlug || "").trim().toLowerCase().slice(0, 80);
+  const courseSlug = String(body?.courseSlug || "").trim().toLowerCase().slice(0, 80);
+  if (schoolSlug && !SCHOOL_SLUGS.has(schoolSlug)) {
+    return { error: "Choose one of the four schools." };
+  }
+  if (!courseSlug) return { schoolSlug, courseSlug: "" };
+  const course = await Course.findOne({ slug: courseSlug }).select("schoolSlug");
+  if (!course) return { error: "That course was not found." };
+  if (schoolSlug && course.schoolSlug !== schoolSlug) {
+    return { error: "That course is not in the selected school." };
+  }
+  return { schoolSlug: course.schoolSlug, courseSlug };
+};
+
 export const galleryRoute = express.Router();
+galleryRoute.get("/placement", verifyToken, requireContent, async (_req, res) => {
+  const courses = await Course.find({})
+    .sort({ schoolSlug: 1, sortOrder: 1, title: 1 })
+    .select("title slug schoolSlug")
+    .lean();
+  return res.json({ error: false, courses });
+});
 galleryRoute.get("/fetch", async (_req, res) => {
   const items = await Gallery.find({ isPublished: true }).sort({ sortOrder: 1, createdAt: -1 }).lean();
   return res.json(items);
@@ -89,7 +119,7 @@ galleryRoute.get("/fetch/admin", verifyToken, requireContent, async (_req, res) 
   return res.json({ error: false, items });
 });
 const acceptGalleryFiles = (req, res, next) => {
-  galleryUpload.array("files", 12)(req, res, (error) => {
+  galleryUpload.array("files", 100)(req, res, (error) => {
     if (!error) return next();
     const tooLarge = error.code === "LIMIT_FILE_SIZE";
     return res.status(400).json({
@@ -139,6 +169,8 @@ galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, asy
   const description = String(req.body?.description || "").trim().slice(0, 500);
   const isPublished = req.body?.isPublished !== "false";
   const mediaType = req.body?.mediaType === "video" ? "video" : "image";
+  const placement = await placementFrom(req.body);
+  if (placement.error) return res.status(400).json({ error: true, message: placement.error });
 
   if (mediaType === "video") {
     const linked = youtubeLink(req.body?.videoUrl);
@@ -153,6 +185,8 @@ galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, asy
       title,
       description,
       category,
+      schoolSlug: placement.schoolSlug,
+      courseSlug: placement.courseSlug,
       mediaType: "video",
       image: { url: linked, publicId: "", alt: title || category },
       isPublished,
@@ -189,6 +223,8 @@ galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, asy
         title,
         description,
         category,
+        schoolSlug: placement.schoolSlug,
+        courseSlug: placement.courseSlug,
         mediaType: "image",
         image: { url: uploaded.url, publicId: uploaded.public_id, alt: title || category },
         isPublished,
@@ -215,6 +251,38 @@ galleryRoute.post("/store", verifyToken, requireContent, acceptGalleryFiles, asy
       : `${saved} items added to the gallery.`;
   return res.status(201).json({ error: false, message, items });
 });
+galleryRoute.get("/item/:id", verifyToken, requireContent, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ error: true, message: "That gallery item was not found." });
+  }
+  const item = await Gallery.findById(req.params.id).lean();
+  if (!item) return res.status(404).json({ error: true, message: "That gallery item was not found." });
+  return res.json({ error: false, item });
+});
+
+galleryRoute.patch("/update", verifyToken, requireContent, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.body?.id)) {
+    return res.status(400).json({ error: true, message: "That gallery item was not found." });
+  }
+  const item = await Gallery.findById(req.body.id);
+  if (!item) return res.status(404).json({ error: true, message: "That gallery item was not found." });
+  const placement = await placementFrom(req.body);
+  if (placement.error) return res.status(400).json({ error: true, message: placement.error });
+  const title = String(req.body?.title || "").trim().slice(0, 160);
+  const category = String(req.body?.category || "").trim().slice(0, 80);
+  if (!category) return res.status(400).json({ error: true, message: "Enter a category." });
+  item.title = title;
+  item.category = category;
+  item.description = String(req.body?.description || "").trim().slice(0, 500);
+  item.schoolSlug = placement.schoolSlug;
+  item.courseSlug = placement.courseSlug;
+  if (typeof req.body?.isPublished === "boolean") item.isPublished = req.body.isPublished;
+  if (item.image) item.image.alt = title || category;
+  await item.save();
+  await touch("gallery");
+  return res.json({ error: false, message: "Gallery item saved.", item });
+});
+
 galleryRoute.post("/delete", verifyToken, requireContent, async (req, res) => {
   const item = await Gallery.findById(req.body?.id);
   if (item?.image?.publicId) {

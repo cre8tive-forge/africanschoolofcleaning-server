@@ -9,6 +9,10 @@ const schoolSchema = new mongoose.Schema(
     modes: { type: [String], default: ["ONLINE"] },
     modeLabel: { type: String, default: "Online" },
     introVideo: { type: String, default: "" },
+    portraitVideo: {
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" },
+    },
     startsAt: { type: String, default: "" },
     paragraphs: { type: [String], default: [] },
     serviceListLabel: { type: String, default: "" },

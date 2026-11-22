@@ -20,11 +20,50 @@ const professionalFees = {
   "fumigation-pest-control": 40000,
 };
 
+const professionalPhysical = {
+  "space-cleaning": 90000,
+  "carpet-cleaning": 70000,
+  "upholstery-cleaning": 70000,
+  "laundry-care": 70000,
+  "fumigation-pest-control": 70000,
+};
+
+const professionalPackageCopy = {
+  shortDescription: "All five online courses are ₦150,000 before 20 February 2027, and ₦180,000 after that date.",
+  description:
+    "Taken separately the online courses are ₦210,000. Early registration before 20 February 2027 is ₦150,000. Late registration is ₦180,000. Physical classes are ₦90,000 for Space Cleaning and ₦70,000 for each of the other four. The physical package is ₦300,000 before 20 February 2027 and ₦350,000 after that date. Physical classes run 22–27 March 2027.",
+};
+
 const certificationBySchool = {
-  "professional-cleaning": "Become an ASCES Certified Professional Cleaner",
-  "cleaning-business": "Become an ASCES Certified Cleaning Business Professional",
-  "professional-staff-development": "Become an ASCES Certified Cleaning Team Leader",
-  "environmental-sustainability": "Become an ASCES Certified Green Cleaning Professional",
+  "professional-cleaning": "Become an ASCES Certified Master Professional Cleaner (CMPC)",
+  "cleaning-business": "Become an ASCES Certified Cleaning Business Professional (CCBP)",
+  "professional-staff-development": "Become an ASCES Certified Cleaning Operations Professional (CCOP)",
+  "environmental-sustainability": "Become an ASCES Certified Green Cleaning Professional (CGCP)",
+};
+
+const courseAwards = {
+  "space-cleaning": "ASCES Certified Professional Space Cleaner",
+  "carpet-cleaning": "ASCES Certified Professional Rug & Carpet Cleaner",
+  "upholstery-cleaning": "ASCES Certified Professional Upholstery Cleaner",
+  "laundry-care": "ASCES Certified Professional Laundry Care Specialist",
+  "fumigation-pest-control": "ASCES Certified Pest Management Professional",
+  "starting-a-cleaning-company": "Certificate of Professional Development in Cleaning Business Entrepreneurship",
+  "psychology-of-cleaning-business": "Certificate of Professional Development in Cleaning Business Psychology",
+  "structure-in-a-cleaning-business": "Certificate of Professional Development in Cleaning Business Structure & Operations",
+  "target-niche-and-pricing": "Certificate of Professional Development in Cleaning Business Pricing & Market Strategy",
+  "branding-and-digital-marketing": "Certificate of Professional Development in Cleaning Business Branding & Digital Marketing",
+  "marketing-and-sales": "Certificate of Professional Development in Cleaning Business Marketing & Sales",
+  "cleaning-contracts": "Certificate of Professional Development in Cleaning Contract Acquisition & Tendering",
+  "staff-management-and-customer-service": "Certificate of Professional Development in Cleaning Workforce Management & Customer Service",
+  "procurement-and-inventory": "Certificate of Professional Development in Cleaning Procurement & Inventory Management",
+  "accounting-and-financial-management": "Certificate of Professional Development in Cleaning Business Accounting & Financial Management",
+  "green-cleaning": "ASCES Certified Green Cleaning Professional",
+  "supervisory-and-quality-control": "ASCES Certified Cleaning Supervisor & Quality Control Officer",
+  "professional-communication": "ASCES Certified Laundry & Cleaning Communications Officer",
+  "laundry-care-technician": "ASCES Certified Laundry Care Technician",
+  "upholstery-technician": "ASCES Certified Upholstery Cleaning Technician",
+  "carpet-technician": "ASCES Certified Carpet Cleaning Technician",
+  "fumigation-technician": "ASCES Certified Pest Management Technician",
 };
 
 const businessFees = {
@@ -89,8 +128,8 @@ const courseDocument = (school, course, index) => {
     description: overview,
     price,
     onlinePrice: price,
-    physicalPrice: professionalFees[course.slug] || 0,
-    certificationTitle: `ASCES Certified ${String(course.title || "").slice(0, 140)}`,
+    physicalPrice: professionalPhysical[course.slug] || 0,
+    certificationTitle: courseAwards[course.slug] || "",
     priceConfirmed: price > 0,
     currency: "NGN",
     duration: "One cohort",
@@ -119,10 +158,10 @@ const packages = [
     title: "Complete Professional Cleaning Course",
     school: "School of Professional Cleaning",
     schoolSlug: "professional-cleaning",
-    shortDescription: "Five School of Professional Cleaning courses for ₦140,000. Save ₦70,000.",
-    description:
-      "Taken separately these courses are ₦210,000. The package is ₦140,000, so you save ₦70,000. Pay for all courses and save ₦70,000.",
-    price: 140000,
+    shortDescription: professionalPackageCopy.shortDescription,
+    description: professionalPackageCopy.description,
+    price: 150000,
+    physicalPrice: 300000,
     currency: "NGN",
     priceConfirmed: true,
     courseSlugs: [
@@ -315,6 +354,88 @@ export const seedCatalogue = async () => {
       await Package.updateOne({ slug: pack.slug }, { $set: pack });
       updated += 1;
     }
+  }
+
+  const copyMarker = "cataloguecopy20261122";
+  if (!(await Timestamp.exists({ type: copyMarker }))) {
+    for (const [slug, title] of Object.entries(courseAwards)) {
+      await Course.updateOne({ slug }, { $set: { certificationTitle: title } });
+    }
+    for (const [slug, title] of Object.entries(certificationBySchool)) {
+      await School.updateOne({ slug }, { $set: { certificationTitle: title, certificationText: "" } });
+    }
+    for (const [slug, amount] of Object.entries(professionalFees)) {
+      await Course.updateOne({ slug }, { $set: { price: amount, onlinePrice: amount, physicalPrice: professionalPhysical[slug], priceConfirmed: true } });
+    }
+    await Package.updateOne(
+      { slug: "complete-professional-cleaning" },
+      {
+        $set: {
+          price: 150000,
+          physicalPrice: 300000,
+          ...professionalPackageCopy,
+        },
+      },
+    );
+    const templates = catalogueCohorts.filter((item) => item.schoolSlug === "professional-cleaning");
+    const schoolsNeedingFour = [
+      { schoolSlug: "cleaning-business", school: "School of Cleaning Business", prefix: "cleaning-business", modes: ["ONLINE"] },
+      { schoolSlug: "environmental-sustainability", school: "School of Environmental Sustainability", prefix: "environmental-sustainability", modes: ["ONLINE"] },
+      { schoolSlug: "professional-staff-development", school: "School of Professional Staff Development", prefix: "staff-development", modes: ["ONLINE"] },
+    ];
+    for (const template of templates) {
+      const number = String(template.slug).split("-").pop();
+      for (const target of schoolsNeedingFour) {
+        const slug = `2027-${target.prefix}-${number}`;
+        const exists = await Cohort.findOne({ slug }).select("_id").lean();
+        if (exists) continue;
+        await Cohort.create({
+          ...template,
+          _id: undefined,
+          slug,
+          name: template.name,
+          school: target.school,
+          schoolSlug: target.schoolSlug,
+          learningModes: target.modes,
+          courseSlugs: [],
+        });
+        inserted += 1;
+      }
+    }
+    await touch(copyMarker);
+    await touch("catalogue");
+    await touch("school");
+  }
+
+  const physicalMarker = "physicalprices20261122";
+  if (!(await Timestamp.exists({ type: physicalMarker }))) {
+    for (const [slug, amount] of Object.entries(professionalPhysical)) {
+      await Course.updateOne({ slug }, { $set: { physicalPrice: amount } });
+    }
+    await Package.updateOne(
+      { slug: "complete-professional-cleaning" },
+      {
+        $set: {
+          physicalPrice: 300000,
+          ...professionalPackageCopy,
+        },
+      },
+    );
+    await touch(physicalMarker);
+    await touch("catalogue");
+  }
+
+  const physicalScheduleMarker = "physicalschedule20261122";
+  if (!(await Timestamp.exists({ type: physicalScheduleMarker }))) {
+    for (const [slug, amount] of Object.entries(professionalPhysical)) {
+      await Course.updateOne({ slug }, { $set: { physicalPrice: amount, priceConfirmed: true } });
+    }
+    await Package.updateOne(
+      { slug: "complete-professional-cleaning" },
+      { $set: { physicalPrice: 300000, ...professionalPackageCopy } },
+    );
+    await touch(physicalScheduleMarker);
+    await touch("catalogue");
   }
 
   if (feePass) await touch(FEE_MARKER);

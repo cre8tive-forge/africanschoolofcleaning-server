@@ -52,6 +52,12 @@ const consultationSchema = new mongoose.Schema(
         message: "Select at least one cleaning service.",
       },
     },
+    businessProgress: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 4000,
+    },
     mainChallenges: {
       type: String,
       required: true,

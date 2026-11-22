@@ -41,6 +41,7 @@ const applicationFrom = (body) => {
   const teamSize = text(body?.teamSize, 40);
   const businessStage = text(body?.businessStage, 80);
   const services = list(body?.services);
+  const businessProgress = text(body?.businessProgress, 4000);
   const mainChallenges = text(body?.mainChallenges, 4000);
   const desiredOutcome = text(body?.desiredOutcome, 4000);
   const supportAreas = list(body?.supportAreas);
@@ -58,6 +59,7 @@ const applicationFrom = (body) => {
   }
   if (!services.length) return { error: "Select at least one cleaning service." };
   if (!supportAreas.length) return { error: "Select at least one support area." };
+  if (businessProgress.length < 5) return { error: "Describe what you have done so far in your business." };
   if (mainChallenges.length < 5) return { error: "Describe the main challenges." };
 
   return {
@@ -72,6 +74,7 @@ const applicationFrom = (body) => {
       teamSize,
       businessStage,
       services,
+      businessProgress,
       mainChallenges,
       desiredOutcome,
       supportAreas,
@@ -90,7 +93,7 @@ const sendConfirmation = async (application) => {
     to: application.email,
     subject: "Your ASCES consultation payment is confirmed",
     template: `<p>Hello {{NAME}},</p>
-      <p>We have received your payment of <strong>NGN 500,000</strong> for the ultimate Elite Cleaning Consultation.</p>
+      <p>We have received your payment of <strong>NGN 500,000</strong> for the Ultimate Elite Cleaning Consultation.</p>
       <p>Your reference is <strong>{{REFERENCE}}</strong>.</p>
       <p>The ASCES team will contact you at this email address with more information and the next steps for your consultation.</p>
       <p>ASCES Africa</p>`,
@@ -319,7 +322,7 @@ router.post("/store", formLimiter, async (req, res) => {
     status: "new",
   });
   const school = inbox();
-  const details = `<p>Name: {{NAME}}<br/>Email: {{EMAIL}}<br/>WhatsApp: {{PHONE}}<br/>Company: {{COMPANY}}<br/>Website: {{WEBSITE}}<br/>Facebook: {{FACEBOOK}}<br/>Instagram: {{INSTAGRAM}}<br/>TikTok: {{TIKTOK}}<br/>LinkedIn: {{LINKEDIN}}</p><p>{{CHALLENGES}}</p>`;
+  const details = `<p>Name: {{NAME}}<br/>Email: {{EMAIL}}<br/>WhatsApp: {{PHONE}}<br/>Company: {{COMPANY}}<br/>Website: {{WEBSITE}}<br/>Facebook: {{FACEBOOK}}<br/>Instagram: {{INSTAGRAM}}<br/>TikTok: {{TIKTOK}}<br/>LinkedIn: {{LINKEDIN}}</p><p><strong>What they have done so far</strong><br/>{{PROGRESS}}</p><p>{{CHALLENGES}}</p>`;
   const variables = {
     NAME: application.fullName,
     EMAIL: application.email,
@@ -330,6 +333,7 @@ router.post("/store", formLimiter, async (req, res) => {
     INSTAGRAM: application.instagram || "Not provided",
     TIKTOK: application.tiktok || "Not provided",
     LINKEDIN: application.linkedin || "Not provided",
+    PROGRESS: application.businessProgress || "Not provided",
     CHALLENGES: application.mainChallenges,
   };
   try {

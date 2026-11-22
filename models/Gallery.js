@@ -17,6 +17,20 @@ const gallerySchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    schoolSlug: {
+      type: String,
+      default: "",
+      trim: true,
+      lowercase: true,
+      maxlength: 80,
+    },
+    courseSlug: {
+      type: String,
+      default: "",
+      trim: true,
+      lowercase: true,
+      maxlength: 80,
+    },
     mediaType: {
       type: String,
       enum: ["image", "video"],

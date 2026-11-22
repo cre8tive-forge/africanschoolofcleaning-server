@@ -4,7 +4,7 @@ const MONGO_URI = process.env.MONGO_URI;
 
 const seedData = {
   name: "Nishwa Scents",
-  email: "info@nishwascents.com",
+  email: "info@africanschoolofcleaning.com",
   website: "www.nishwascents.com",
   mapLink: "https://maps.app.goo.gl/cpgr8RY89u8rTU9C9",
   phones: ["+2348024653332", "+2349045862649"],
