@@ -7,18 +7,7 @@ import { Enrollment } from "../models/Enrollment.js";
 import { Order } from "../models/Order.js";
 import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
-
-const escapeHtml = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (character) => {
-    const map = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-    return map[character];
-  });
+import { paymentReceipt } from "../config/emailTemplates.js";
 
 const naira = (amount) =>
   new Intl.NumberFormat("en-NG", {
@@ -39,33 +28,6 @@ const nextStudentId = async () => {
 
   return `ASCES-${year}-${Date.now().toString().slice(-6)}`;
 };
-
-const receiptHtml = ({
-  firstName,
-  title,
-  amount,
-  cohortName,
-  learningMode,
-  reference,
-  temporaryPassword,
-  studentId,
-}) => `<div style="font-family:Arial,sans-serif;color:#1e293b;line-height:1.5">
-  <p>Hello ${escapeHtml(firstName)},</p>
-  <p>Your payment for <strong>${escapeHtml(title)}</strong> has been received.</p>
-  <p>Amount: ${escapeHtml(naira(amount))}<br/>
-  Cohort: ${escapeHtml(cohortName)}<br/>
-  Learning mode: ${escapeHtml(learningMode)}<br/>
-  Receipt reference: ${escapeHtml(reference)}<br/>
-  Student ID: ${escapeHtml(studentId)}</p>
-  ${
-    temporaryPassword
-      ? `<p>An ASCES student account has been created for this email. Your temporary password is:</p>
-         <p style="font-size:18px"><strong>${escapeHtml(temporaryPassword)}</strong></p>
-         <p>Sign in and change this password before you continue. You will also be asked to complete your profile.</p>`
-      : `<p>This course has been added to your existing ASCES account. Sign in with your current password.</p>`
-  }
-  <p>Training the People. Transforming the Industry. Protecting the Planet.</p>
-</div>`;
 
 export const fulfillOrder = async (reference) => {
   const order = await Order.findOne({ reference });
@@ -158,16 +120,19 @@ export const fulfillOrder = async (reference) => {
     await sendTemplateEmail({
       to: user.email,
       subject: `ASCES receipt — ${title}`,
-      template: receiptHtml({
-        firstName: user.firstName,
-        title,
-        amount: order.amount,
-        cohortName: cohort?.name || "",
-        learningMode: order.learningMode,
-        reference: order.reference,
-        temporaryPassword,
-        studentId: user.studentId || "",
-      }),
+      template: paymentReceipt,
+      variables: {
+        FIRSTNAME: user.firstName,
+        TITLE: title,
+        AMOUNT: naira(order.amount),
+        COHORT: cohort?.name || "",
+        MODE: order.learningMode,
+        REFERENCE: order.reference,
+        STUDENT_ID: user.studentId || "",
+        ACCOUNT_NOTE: temporaryPassword
+          ? `An ASCES student account has been created for this email. Your temporary password is ${temporaryPassword}. Sign in and change this password before you continue. You will also be asked to complete your profile.`
+          : "This course has been added to your existing ASCES account. Sign in with your current password.",
+      },
     });
     order.emailSent = true;
   } catch (error) {

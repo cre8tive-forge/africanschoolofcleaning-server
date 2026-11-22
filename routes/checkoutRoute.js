@@ -7,6 +7,7 @@ import { verifyConsultationReference } from "./consultationRoute.js";
 import { bankDetails, prepareOrder } from "../library/prepareOrder.js";
 import { Order } from "../models/Order.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
+import { enrolmentTransfer } from "../config/emailTemplates.js";
 
 const router = express.Router();
 const clean = (value, max) => String(value || "").trim().slice(0, max);
@@ -59,9 +60,16 @@ router.post("/initiate", checkoutRateLimiter, async (req, res) => {
         await sendTemplateEmail({
           to: order.email,
           subject: `ASCES transfer reference ${order.reference}`,
-          template: `<p>Hello ${order.firstName},</p>
-            <p>Your enrolment is reserved. Transfer <strong>NGN ${order.amount}</strong> to ${bank.bankName}, ${bank.accountName}, ${bank.accountNumber}.</p>
-            <p>Use reference <strong>${order.reference}</strong> and send the receipt to WhatsApp ${bank.whatsapp}. Your account is created after ASCES confirms the transfer.</p>`,
+          template: enrolmentTransfer,
+          variables: {
+            FIRSTNAME: order.firstName,
+            AMOUNT: `NGN ${order.amount}`,
+            BANK_NAME: bank.bankName,
+            ACCOUNT_NAME: bank.accountName,
+            ACCOUNT_NUMBER: bank.accountNumber,
+            REFERENCE: order.reference,
+            WHATSAPP: bank.whatsapp,
+          },
         });
       } catch (error) {
         console.error("Bank instruction email failed:", error.message);

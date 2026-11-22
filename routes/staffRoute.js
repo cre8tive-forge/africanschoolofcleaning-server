@@ -24,6 +24,7 @@ import { fulfillOrder } from "../library/fulfillOrder.js";
 import { touch } from "../library/touchStamp.js";
 import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
+import { staffInvite, supportReply } from "../config/emailTemplates.js";
 import {
   STAFF_PAGES,
   SUPER_ONLY,
@@ -278,7 +279,12 @@ router.post("/staff", requirePage("staff"), portalWriteLimiter, async (req, res)
     await sendTemplateEmail({
       to: email,
       subject: "Your ASCES staff account",
-      template: `<p>Hello ${firstName},</p><p>An ASCES ${role.toLowerCase()} account has been created for you.</p><p>Temporary password: <strong>${temporaryPassword}</strong></p><p>Sign in and change it immediately.</p>`,
+      template: staffInvite,
+      variables: {
+        FIRSTNAME: firstName,
+        ROLE: role.toLowerCase().replaceAll("_", " "),
+        TEMPORARY_PASSWORD: temporaryPassword,
+      },
     });
   } catch (error) {
     emailSent = false;
@@ -370,7 +376,8 @@ router.post("/support/:id/reply", requirePage("support"), portalWriteLimiter, as
       await sendTemplateEmail({
         to: student.email,
         subject: `ASCES support: ${ticket.subject}`,
-        template: `<p>Hello ${student.firstName},</p><p>${body}</p>`,
+        template: supportReply,
+        variables: { FIRSTNAME: student.firstName, BODY: body },
       });
     } catch (error) {
       console.error("Support reply email failed:", error.message);

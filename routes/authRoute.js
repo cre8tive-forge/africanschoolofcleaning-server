@@ -166,7 +166,7 @@ router.post("/signup", async (req, res) => {
     try {
       await sendTemplateEmail({
         to: user.email,
-        subject: "Welcome to Nishwa Scents",
+        subject: "Welcome to ASCES Africa",
         template: welcomeMail,
         variables: {
           FIRSTNAME: user.firstname,
@@ -263,7 +263,7 @@ router.post("/google/signup", async (req, res) => {
     try {
       await sendTemplateEmail({
         to: user.email,
-        subject: "Welcome to Nishwa Scents",
+        subject: "Welcome to ASCES Africa",
         template: welcomeMail,
         variables: {
           FIRSTNAME: user.firstname,
@@ -515,7 +515,7 @@ router.post("/login/code", async (req, res) => {
     try {
       await sendTemplateEmail({
         to: normalizedEmail,
-        subject: "Your Nishwa Scents login code",
+        subject: "Your ASCES Africa login code",
         template: loginCodeMail,
         variables: {
           FIRSTNAME: user.firstname,
@@ -727,7 +727,7 @@ router.post("/forgot-password", async (req, res) => {
     try {
       await sendTemplateEmail({
         to: user.email,
-        subject: "Reset your Nishwa Scents password",
+        subject: "Reset your ASCES Africa password",
         template: passwordResetMail,
         variables: {
           FIRSTNAME: user.firstname,
@@ -958,7 +958,7 @@ router.post("/set-password", async (req, res) => {
     try {
       await sendTemplateEmail({
         to: user.email,
-        subject: "Your Nishwa Scents password is ready",
+        subject: "Your ASCES Africa password is ready",
         template: setPasswordMail,
         variables: {
           FIRSTNAME: user.firstname,
@@ -1068,7 +1068,7 @@ router.post("/checkout-account", async (req, res) => {
     try {
       await sendTemplateEmail({
         to: user.email,
-        subject: "Welcome to Nishwa Scents",
+        subject: "Welcome to ASCES Africa",
         template: accountCreatedMail,
         variables: {
           FIRSTNAME: user.firstname,

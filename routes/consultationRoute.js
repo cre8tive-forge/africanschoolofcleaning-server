@@ -6,6 +6,13 @@ import { nanoid } from "nanoid";
 import Consultation from "../models/Consultation.js";
 import { bankDetails } from "../library/prepareOrder.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
+import {
+  consultationPaid,
+  consultationPaidNotice,
+  consultationTransfer,
+  consultationReceived,
+  consultationNotice,
+} from "../config/emailTemplates.js";
 
 const router = express.Router();
 const FEE = 500000;
@@ -92,11 +99,7 @@ const sendConfirmation = async (application) => {
   await sendTemplateEmail({
     to: application.email,
     subject: "Your ASCES consultation payment is confirmed",
-    template: `<p>Hello {{NAME}},</p>
-      <p>We have received your payment of <strong>NGN 500,000</strong> for the Ultimate Elite Cleaning Consultation.</p>
-      <p>Your reference is <strong>{{REFERENCE}}</strong>.</p>
-      <p>The ASCES team will contact you at this email address with more information and the next steps for your consultation.</p>
-      <p>ASCES Africa</p>`,
+    template: consultationPaid,
     variables: { NAME: application.fullName, REFERENCE: application.paymentReference },
   });
   const school = inbox();
@@ -104,8 +107,7 @@ const sendConfirmation = async (application) => {
     await sendTemplateEmail({
       to: school,
       subject: `Paid consultation: ${application.companyName}`,
-      template:
-        "<p>{{NAME}} ({{EMAIL}}, {{PHONE}}) paid for a consultation.</p><p>Company: {{COMPANY}}<br/>Reference: {{REFERENCE}}</p>",
+      template: consultationPaidNotice,
       variables: {
         NAME: application.fullName,
         EMAIL: application.email,
@@ -164,10 +166,16 @@ router.post("/initiate", formLimiter, async (req, res) => {
     sendTemplateEmail({
       to: application.email,
       subject: `ASCES consultation transfer ${reference}`,
-      template: `<p>Hello {{NAME}},</p>
-        <p>Transfer <strong>NGN ${FEE}</strong> to ${bank.bankName}, ${bank.accountName}, ${bank.accountNumber}.</p>
-        <p>Use reference <strong>${reference}</strong> and send the receipt on WhatsApp ${bank.whatsapp}. Your consultation is confirmed after ASCES checks the receipt, and we will then contact you with the next steps.</p>`,
-      variables: { NAME: application.fullName },
+      template: consultationTransfer,
+      variables: {
+        NAME: application.fullName,
+        AMOUNT: `NGN ${FEE}`,
+        BANK_NAME: bank.bankName,
+        ACCOUNT_NAME: bank.accountName,
+        ACCOUNT_NUMBER: bank.accountNumber,
+        REFERENCE: reference,
+        WHATSAPP: bank.whatsapp,
+      },
     }).catch(() => {});
     return res.status(201).json({
       provider,
@@ -322,7 +330,6 @@ router.post("/store", formLimiter, async (req, res) => {
     status: "new",
   });
   const school = inbox();
-  const details = `<p>Name: {{NAME}}<br/>Email: {{EMAIL}}<br/>WhatsApp: {{PHONE}}<br/>Company: {{COMPANY}}<br/>Website: {{WEBSITE}}<br/>Facebook: {{FACEBOOK}}<br/>Instagram: {{INSTAGRAM}}<br/>TikTok: {{TIKTOK}}<br/>LinkedIn: {{LINKEDIN}}</p><p><strong>What they have done so far</strong><br/>{{PROGRESS}}</p><p>{{CHALLENGES}}</p>`;
   const variables = {
     NAME: application.fullName,
     EMAIL: application.email,
@@ -340,7 +347,7 @@ router.post("/store", formLimiter, async (req, res) => {
     await sendTemplateEmail({
       to: application.email,
       subject: "We received your ASCES consultation request",
-      template: `<p>Hello {{NAME}},</p><p>Thank you for applying for an ASCES consultation. We will review your application and then arrange a call with you to discuss the next step.</p><p>ASCES Africa</p>`,
+      template: consultationReceived,
       variables,
     });
   } catch (error) {
@@ -350,7 +357,7 @@ router.post("/store", formLimiter, async (req, res) => {
     sendTemplateEmail({
       to: school,
       subject: `Consultation request: ${application.companyName}`,
-      template: details,
+      template: consultationNotice,
       variables,
     }).catch(() => {});
   }

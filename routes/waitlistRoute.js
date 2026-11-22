@@ -3,15 +3,22 @@ import rateLimit from "express-rate-limit";
 import validator from "validator";
 import { Waitlist } from "../models/Waitlist.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
+import { waitlistApplicant, waitlistNotice } from "../config/emailTemplates.js";
 
 const router = express.Router();
-const text = (value, max) => String(value || "").trim().slice(0, max);
+const text = (value, max) =>
+  String(value || "")
+    .trim()
+    .slice(0, max);
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 8,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: true, message: "Too many requests. Please wait and try again." },
+  message: {
+    error: true,
+    message: "Too many requests. Please wait and try again.",
+  },
 });
 
 router.post("/store", limiter, async (req, res) => {
@@ -21,20 +28,46 @@ router.post("/store", limiter, async (req, res) => {
   const callNumber = text(req.body?.callNumber, 40);
   const location = text(req.body?.location, 160);
   const source = text(req.body?.source, 180);
-  if (name.length < 2) return res.status(400).json({ error: true, message: "Enter your name." });
-  if (!validator.isEmail(email)) return res.status(400).json({ error: true, message: "Enter a valid email address." });
+  if (name.length < 2)
+    return res.status(400).json({ error: true, message: "Enter your name." });
+  if (!validator.isEmail(email))
+    return res
+      .status(400)
+      .json({ error: true, message: "Enter a valid email address." });
   if (whatsapp.length < 8 || callNumber.length < 8) {
-    return res.status(400).json({ error: true, message: "Enter a WhatsApp number and a call number." });
+    return res
+      .status(400)
+      .json({
+        error: true,
+        message: "Enter a WhatsApp number and a call number.",
+      });
   }
-  if (location.length < 2) return res.status(400).json({ error: true, message: "Enter your location." });
+  if (location.length < 2)
+    return res
+      .status(400)
+      .json({ error: true, message: "Enter your location." });
 
-  const entry = await Waitlist.create({ name, email, whatsapp, callNumber, location, source });
-  const variables = { NAME: name, EMAIL: email, WHATSAPP: whatsapp, CALL: callNumber, LOCATION: location, SOURCE: source || "ASCES website" };
+  const entry = await Waitlist.create({
+    name,
+    email,
+    whatsapp,
+    callNumber,
+    location,
+    source,
+  });
+  const variables = {
+    NAME: name,
+    EMAIL: email,
+    WHATSAPP: whatsapp,
+    CALL: callNumber,
+    LOCATION: location,
+    SOURCE: source || "ASCES website",
+  };
   try {
     await sendTemplateEmail({
       to: email,
       subject: "You have joined the ASCES waitlist",
-      template: "<p>Hello {{NAME}},</p><p>You are on the ASCES Africa waitlist. We will contact you when the next step is ready.</p><p>ASCES Africa</p>",
+      template: waitlistApplicant,
       variables,
     });
   } catch (error) {
@@ -45,11 +78,17 @@ router.post("/store", limiter, async (req, res) => {
     sendTemplateEmail({
       to: school,
       subject: `Waitlist: ${name}`,
-      template: "<p>{{NAME}} joined the waitlist.</p><p>Email: {{EMAIL}}<br/>WhatsApp: {{WHATSAPP}}<br/>Call: {{CALL}}<br/>Location: {{LOCATION}}<br/>From: {{SOURCE}}</p>",
+      template: waitlistNotice,
       variables,
     }).catch(() => {});
   }
-  return res.status(201).json({ error: false, message: "You have joined the waitlist.", id: entry._id });
+  return res
+    .status(201)
+    .json({
+      error: false,
+      message: "You have joined the waitlist.",
+      id: entry._id,
+    });
 });
 
 export default router;

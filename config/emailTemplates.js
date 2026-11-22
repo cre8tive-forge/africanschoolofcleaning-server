@@ -1,12 +1,12 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import dotenv from "dotenv";
 
-dotenv.config();
+const templatesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../templates");
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const templatesDir = path.join(__dirname, "../templates");
+const readTemplate = (name) => fs.readFileSync(path.join(templatesDir, `${name}.html`), "utf-8");
+
+export const emailLayout = readTemplate("layout");
 
 const templateNames = [
   "welcomeMail",
@@ -15,7 +15,22 @@ const templateNames = [
   "passwordResetMail",
   "setPasswordMail",
   "accountCreatedMail",
+  "waitlistApplicant",
+  "waitlistNotice",
+  "staffInvite",
+  "supportReply",
+  "consultationReceived",
+  "consultationNotice",
+  "consultationPaid",
+  "consultationPaidNotice",
+  "consultationTransfer",
+  "newsletterWelcome",
+  "paymentReceipt",
+  "enrolmentTransfer",
+  "contactNotice",
 ];
+
+export const templates = Object.fromEntries(templateNames.map((name) => [name, readTemplate(name)]));
 
 export const {
   welcomeMail,
@@ -24,9 +39,17 @@ export const {
   passwordResetMail,
   setPasswordMail,
   accountCreatedMail,
-} = Object.fromEntries(
-  templateNames.map((name) => [
-    name,
-    fs.readFileSync(path.join(templatesDir, `${name}.html`), "utf-8"),
-  ]),
-);
+  waitlistApplicant,
+  waitlistNotice,
+  staffInvite,
+  supportReply,
+  consultationReceived,
+  consultationNotice,
+  consultationPaid,
+  consultationPaidNotice,
+  consultationTransfer,
+  newsletterWelcome,
+  paymentReceipt,
+  enrolmentTransfer,
+  contactNotice,
+} = templates;

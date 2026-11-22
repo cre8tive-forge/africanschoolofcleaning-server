@@ -4,8 +4,9 @@ import { User } from "../models/User.js";
 import { verifyRecaptcha } from "../utils/verifyRecaptcha.js";
 import { generateToken, generateTokenExpiry, hashToken } from "../utils/token.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
+import { passwordResetMail } from "../config/emailTemplates.js";
 import { loginLimiter, loginRateLimiter } from "../middleware/loginRateLimiter.js";
-import { clientOrigin, escapeHtml } from "../library/clientOrigin.js";
+import { clientOrigin } from "../library/clientOrigin.js";
 
 const router = express.Router();
 
@@ -61,12 +62,8 @@ router.post("/", loginRateLimiter, async (req, res) => {
       await sendTemplateEmail({
         to: user.email,
         subject: "Reset your ASCES password",
-        template: `<div style="font-family:Arial,sans-serif;color:#1e293b;line-height:1.5">
-          <p>Hello ${escapeHtml(user.firstName)},</p>
-          <p>We received a request to reset the password for your ASCES Africa account.</p>
-          <p><a href="${escapeHtml(resetLink)}">Choose a new password</a></p>
-          <p>This link expires in 30 minutes. If you did not ask for this, you can ignore the email.</p>
-        </div>`,
+        template: passwordResetMail,
+        variables: { FIRSTNAME: user.firstName, RESET_LINK: resetLink },
       });
     } catch (error) {
       console.error("Password reset email failed:", error.message);

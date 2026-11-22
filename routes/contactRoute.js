@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import validator from "validator";
 import { Contact } from "../models/Contact.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
+import { contactNotice } from "../config/emailTemplates.js";
 
 const router = express.Router();
 
@@ -41,8 +42,7 @@ router.post("/store", formLimiter, async (req, res) => {
     sendTemplateEmail({
       to: inbox,
       subject: `Website message: ${subject}`,
-      template:
-        "<p><strong>{{NAME}}</strong> ({{EMAIL}}, {{PHONE}}) sent a message from the contact form.</p><p>Subject: {{SUBJECT}}</p><p>{{MESSAGE}}</p>",
+      template: contactNotice,
       variables: {
         NAME: fullname,
         EMAIL: email,

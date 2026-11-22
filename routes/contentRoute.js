@@ -12,8 +12,7 @@ import { requireContent } from "../library/access.js";
 import { uploadToCloudinary, deleteFromCloudinary, galleryUpload } from "../resources/multer.js";
 import { checkoutRateLimiter } from "../middleware/checkoutRateLimiter.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
-
-const welcome = `<p>Hello {{NAME}},</p><p>You are now on the ASCES Africa list. We will send news about courses, intakes, and school updates to this address.</p><p>ASCES Africa</p>`;
+import { newsletterWelcome } from "../config/emailTemplates.js";
 
 export const timestampRoute = express.Router();
 timestampRoute.get("/:type/updatedAt", async (req, res) => {
@@ -316,7 +315,7 @@ newsletterRoute.post("/subscribe", checkoutRateLimiter, async (req, res) => {
   sendTemplateEmail({
     to: email,
     subject: "You are on the ASCES Africa list",
-    template: welcome,
+    template: newsletterWelcome,
     variables: { NAME: name || "there" },
   }).catch(() => {});
   return res.json({ error: false, message: "You are subscribed. Watch your inbox for school news." });
