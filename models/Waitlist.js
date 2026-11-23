@@ -4,7 +4,7 @@ import { schemaOptions } from "./schemaOptions.js";
 const waitlistSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 160 },
-    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 180 },
+    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 180, unique: true },
     whatsapp: { type: String, required: true, trim: true, maxlength: 40 },
     callNumber: { type: String, required: true, trim: true, maxlength: 40 },
     location: { type: String, required: true, trim: true, maxlength: 160 },

@@ -20,6 +20,7 @@ const staticUrls = [
   "/gallery",
   "/testimonials",
   "/events",
+  "/waitlist",
   "/free-learning",
   "/contact",
   "/learning",

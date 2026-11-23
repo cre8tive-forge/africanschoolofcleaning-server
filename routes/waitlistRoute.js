@@ -47,14 +47,35 @@ router.post("/store", limiter, async (req, res) => {
       .status(400)
       .json({ error: true, message: "Enter your location." });
 
-  const entry = await Waitlist.create({
-    name,
-    email,
-    whatsapp,
-    callNumber,
-    location,
-    source,
-  });
+  const existing = await Waitlist.findOne({ email }).select("_id").lean();
+  if (existing) {
+    return res.status(409).json({
+      error: true,
+      code: "ALREADY_JOINED",
+      message: "This email is already on the waitlist.",
+    });
+  }
+
+  let entry;
+  try {
+    entry = await Waitlist.create({
+      name,
+      email,
+      whatsapp,
+      callNumber,
+      location,
+      source,
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        error: true,
+        code: "ALREADY_JOINED",
+        message: "This email is already on the waitlist.",
+      });
+    }
+    throw error;
+  }
   const variables = {
     NAME: name,
     EMAIL: email,
