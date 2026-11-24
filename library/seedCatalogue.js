@@ -8,9 +8,13 @@ import { Timestamp } from "../models/Timestamp.js";
 import { touch } from "./touchStamp.js";
 
 const FEE_MARKER = "cataloguefee20261118";
-const COHORT_MARKER = "cohortcalendar20261121";
 const PRICE_MARKER = "prices20261121";
 const SCHOOL_MARKER = "schoolprofile20261121";
+
+const storedMarker = (type) => String(type || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 40);
+
+const markerDone = async (type) =>
+  Boolean(await Timestamp.exists({ type: { $in: [type, storedMarker(type)] } }));
 
 const professionalFees = {
   "space-cleaning": 50000,
@@ -222,7 +226,7 @@ const packages = [
 ];
 
 export const seedCatalogue = async () => {
-  const feePass = !(await Timestamp.exists({ type: FEE_MARKER }));
+  const feePass = !(await markerDone(FEE_MARKER));
   let inserted = 0;
   let updated = 0;
 
@@ -242,35 +246,14 @@ export const seedCatalogue = async () => {
     }
   }
 
-  const cohortPass = !(await Timestamp.exists({ type: COHORT_MARKER }));
   for (const cohort of catalogueCohorts) {
     const existing = await Cohort.findOne({ slug: cohort.slug }).select("_id").lean();
-    if (!existing) {
-      await Cohort.create(cohort);
-      inserted += 1;
-      continue;
-    }
-    if (cohortPass) {
-      await Cohort.updateOne(
-        { slug: cohort.slug },
-        {
-          $set: {
-            name: cohort.name,
-            intake: cohort.intake,
-            registrationOpensAt: cohort.registrationOpensAt,
-            registrationClosesAt: cohort.registrationClosesAt,
-            startsAt: cohort.startsAt,
-            endsAt: cohort.endsAt,
-            timetable: cohort.timetable,
-          },
-        },
-      );
-      updated += 1;
-    }
+    if (existing) continue;
+    await Cohort.create(cohort);
+    inserted += 1;
   }
-  if (cohortPass) await touch(COHORT_MARKER);
 
-  const pricePass = !(await Timestamp.exists({ type: PRICE_MARKER }));
+  const pricePass = !(await markerDone(PRICE_MARKER));
   if (pricePass) {
     for (const [slug, amount] of Object.entries(professionalFees)) {
       const result = await Course.updateOne(
@@ -309,7 +292,7 @@ export const seedCatalogue = async () => {
     await touch("catalogue");
   }
 
-  const schoolPass = !(await Timestamp.exists({ type: SCHOOL_MARKER }));
+  const schoolPass = !(await markerDone(SCHOOL_MARKER));
   for (const [index, school] of schools.entries()) {
     const document = {
       slug: school.slug,
@@ -357,7 +340,7 @@ export const seedCatalogue = async () => {
   }
 
   const copyMarker = "cataloguecopy20261122";
-  if (!(await Timestamp.exists({ type: copyMarker }))) {
+  if (!(await markerDone(copyMarker))) {
     for (const [slug, title] of Object.entries(courseAwards)) {
       await Course.updateOne({ slug }, { $set: { certificationTitle: title } });
     }
@@ -408,7 +391,7 @@ export const seedCatalogue = async () => {
   }
 
   const physicalMarker = "physicalprices20261122";
-  if (!(await Timestamp.exists({ type: physicalMarker }))) {
+  if (!(await markerDone(physicalMarker))) {
     for (const [slug, amount] of Object.entries(professionalPhysical)) {
       await Course.updateOne({ slug }, { $set: { physicalPrice: amount } });
     }
@@ -426,7 +409,7 @@ export const seedCatalogue = async () => {
   }
 
   const physicalScheduleMarker = "physicalschedule20261122";
-  if (!(await Timestamp.exists({ type: physicalScheduleMarker }))) {
+  if (!(await markerDone(physicalScheduleMarker))) {
     for (const [slug, amount] of Object.entries(professionalPhysical)) {
       await Course.updateOne({ slug }, { $set: { physicalPrice: amount, priceConfirmed: true } });
     }
@@ -439,7 +422,7 @@ export const seedCatalogue = async () => {
   }
 
   const dateCopyMarker = "dateordinals20261124";
-  if (!(await Timestamp.exists({ type: dateCopyMarker }))) {
+  if (!(await markerDone(dateCopyMarker))) {
     await Package.updateOne(
       { slug: "complete-professional-cleaning" },
       { $set: professionalPackageCopy },
