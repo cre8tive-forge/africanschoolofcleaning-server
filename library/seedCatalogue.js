@@ -1,9 +1,7 @@
 import { schools } from "../data/curriculum.js";
-import { cohorts as catalogueCohorts } from "../data/cohorts.js";
 import { Course } from "../models/Course.js";
 import { School } from "../models/School.js";
 import { Package } from "../models/Package.js";
-import { Cohort } from "../models/Cohort.js";
 import { Timestamp } from "../models/Timestamp.js";
 import { touch } from "./touchStamp.js";
 
@@ -186,7 +184,7 @@ const packages = [
     title: "Complete Cleaning Business Programme",
     school: "School of Cleaning Business",
     schoolSlug: "cleaning-business",
-    shortDescription: "Nine School of Cleaning Business courses for ₦200,000. Save ₦70,000.",
+    shortDescription: "Nine School of Cleaning Business courses for ₦200,000. Save ₦40,000.",
     description:
       "One payment covers the nine priced School of Cleaning Business courses. Taken separately they are ₦270,000. The package is ₦200,000, so you save ₦70,000. Starting a Cleaning Company is not included.",
     price: 200000,
@@ -244,13 +242,6 @@ export const seedCatalogue = async () => {
         updated += 1;
       }
     }
-  }
-
-  for (const cohort of catalogueCohorts) {
-    const existing = await Cohort.findOne({ slug: cohort.slug }).select("_id").lean();
-    if (existing) continue;
-    await Cohort.create(cohort);
-    inserted += 1;
   }
 
   const pricePass = !(await markerDone(PRICE_MARKER));
@@ -360,31 +351,6 @@ export const seedCatalogue = async () => {
         },
       },
     );
-    const templates = catalogueCohorts.filter((item) => item.schoolSlug === "professional-cleaning");
-    const schoolsNeedingFour = [
-      { schoolSlug: "cleaning-business", school: "School of Cleaning Business", prefix: "cleaning-business", modes: ["ONLINE"] },
-      { schoolSlug: "environmental-sustainability", school: "School of Environmental Sustainability", prefix: "environmental-sustainability", modes: ["ONLINE"] },
-      { schoolSlug: "professional-staff-development", school: "School of Professional Staff Development", prefix: "staff-development", modes: ["ONLINE"] },
-    ];
-    for (const template of templates) {
-      const number = String(template.slug).split("-").pop();
-      for (const target of schoolsNeedingFour) {
-        const slug = `2027-${target.prefix}-${number}`;
-        const exists = await Cohort.findOne({ slug }).select("_id").lean();
-        if (exists) continue;
-        await Cohort.create({
-          ...template,
-          _id: undefined,
-          slug,
-          name: template.name,
-          school: target.school,
-          schoolSlug: target.schoolSlug,
-          learningModes: target.modes,
-          courseSlugs: [],
-        });
-        inserted += 1;
-      }
-    }
     await touch(copyMarker);
     await touch("catalogue");
     await touch("school");
