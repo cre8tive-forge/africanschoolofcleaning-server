@@ -6,6 +6,7 @@ import { Cohort } from "../models/Cohort.js";
 import { Enrollment } from "../models/Enrollment.js";
 import { Order } from "../models/Order.js";
 import { User } from "../models/User.js";
+import { isNigerianState } from "../data/nigerianStates.js";
 
 const clean = (value, max) => String(value || "").trim().slice(0, max);
 
@@ -49,8 +50,8 @@ export const prepareOrder = async (body, gateway) => {
     error.statusCode = 400;
     throw error;
   }
-  if (location.length < 2) {
-    const error = new Error("Enter a location.");
+  if (!isNigerianState(location)) {
+    const error = new Error("Select your state.");
     error.statusCode = 400;
     throw error;
   }

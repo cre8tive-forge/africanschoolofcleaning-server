@@ -13,6 +13,7 @@ import {
   consultationReceived,
   consultationNotice,
 } from "../config/emailTemplates.js";
+import { isNigerianState } from "../data/nigerianStates.js";
 
 const router = express.Router();
 const FEE = 500000;
@@ -64,6 +65,7 @@ const applicationFrom = (body) => {
   if (!country || !yearsOperational || !businessStage || !sessionMode || !travelRequired) {
     return { error: "Complete the consultation form." };
   }
+  if (!isNigerianState(city)) return { error: "Select your state." };
   if (!services.length) return { error: "Select at least one cleaning service." };
   if (!supportAreas.length) return { error: "Select at least one support area." };
   if (businessProgress.length < 5) return { error: "Describe what you have done so far in your business." };

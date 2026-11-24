@@ -5,6 +5,7 @@ import { Cohort } from "../models/Cohort.js";
 import { School } from "../models/School.js";
 import { FreeLesson } from "../models/FreeLesson.js";
 import { FreeLead } from "../models/FreeLead.js";
+import { isNigerianState } from "../data/nigerianStates.js";
 
 const router = express.Router();
 
@@ -24,8 +25,8 @@ router.post("/free-access", async (req, res, next) => {
     const whatsapp = String(req.body?.whatsapp || "").trim().slice(0, 40);
     const location = String(req.body?.location || "").trim().slice(0, 160);
     const businessName = String(req.body?.businessName || "").trim().slice(0, 180);
-    if (name.length < 2 || !email.includes("@") || whatsapp.length < 6 || location.length < 2 || businessName.length < 2) {
-      return res.status(400).json({ error: true, message: "Enter your name, email, WhatsApp number, location, and business name." });
+    if (name.length < 2 || !email.includes("@") || whatsapp.length < 6 || !isNigerianState(location) || businessName.length < 2) {
+      return res.status(400).json({ error: true, message: "Enter your name, email, WhatsApp number, state, and business name." });
     }
     await FreeLead.create({ name, email, whatsapp, location, businessName });
     return res.status(201).json({ error: false, message: "Your details have been saved." });

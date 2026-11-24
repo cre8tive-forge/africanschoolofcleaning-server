@@ -4,6 +4,7 @@ import validator from "validator";
 import { Waitlist } from "../models/Waitlist.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
 import { waitlistApplicant, waitlistNotice } from "../config/emailTemplates.js";
+import { isNigerianState } from "../data/nigerianStates.js";
 
 const router = express.Router();
 const text = (value, max) =>
@@ -42,10 +43,10 @@ router.post("/store", limiter, async (req, res) => {
         message: "Enter a WhatsApp number and a call number.",
       });
   }
-  if (location.length < 2)
+  if (!isNigerianState(location))
     return res
       .status(400)
-      .json({ error: true, message: "Enter your location." });
+      .json({ error: true, message: "Select your state." });
 
   const existing = await Waitlist.findOne({ email }).select("_id").lean();
   if (existing) {
