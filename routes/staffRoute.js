@@ -133,7 +133,7 @@ router.get("/overview", async (req, res) => {
 router.get("/students", requirePage("students"), async (_req, res) => {
   const students = await User.find({ role: "STUDENT" })
     .sort({ createdAt: -1 })
-    .limit(300)
+    .limit(5000)
     .select("firstName lastName email studentId whatsapp location avatarUrl address city country occupation gender dateOfBirth isActive createdAt");
   return res.json({ students });
 });
@@ -214,7 +214,7 @@ router.post("/enrolments", requirePage("enrolments"), portalWriteLimiter, async 
 router.get("/payments", requirePage("payments"), async (_req, res) => {
   const payments = await Order.find({})
     .sort({ createdAt: -1 })
-    .limit(200)
+    .limit(5000)
     .select("reference email firstName lastName amount status gateway createdAt paidAt");
   return res.json({ payments });
 });
@@ -357,7 +357,7 @@ router.patch("/cohorts/:id", requirePage("cohorts"), portalWriteLimiter, async (
 router.get("/support", requirePage("support"), async (_req, res) => {
   const tickets = await SupportTicket.find({})
     .sort({ createdAt: -1 })
-    .limit(100)
+    .limit(5000)
     .populate("userId", "firstName lastName email studentId");
   return res.json({ tickets });
 });
@@ -587,7 +587,7 @@ router.patch("/sessions/:id", requirePage("cohorts"), portalWriteLimiter, async 
 router.get("/consultations", requirePage("consultations"), async (_req, res) => {
   const consultations = await Consultation.find({})
     .sort({ createdAt: -1 })
-    .limit(200)
+    .limit(5000)
     .select("-__v");
   return res.json({ consultations });
 });
@@ -615,12 +615,12 @@ router.patch("/consultations/:id", requirePage("consultations"), portalWriteLimi
 });
 
 router.get("/waitlist", requirePage("waitlist"), async (_req, res) => {
-  const entries = await Waitlist.find({}).sort({ createdAt: -1 }).limit(500).select("-__v");
+  const entries = await Waitlist.find({}).sort({ createdAt: -1 }).limit(5000).select("-__v");
   return res.json({ entries });
 });
 
 router.get("/contacts", requirePage("contacts"), async (_req, res) => {
-  const contacts = await Contact.find({}).sort({ createdAt: -1 }).limit(200).select("-__v");
+  const contacts = await Contact.find({}).sort({ createdAt: -1 }).limit(5000).select("-__v");
   return res.json({ contacts });
 });
 
@@ -701,7 +701,7 @@ router.post("/schools/:id/video", requirePage("schools"), portalWriteLimiter, (r
 
 router.get("/free-lessons", requirePage("free-learning"), async (_req, res) => {
   const lessons = await FreeLesson.find({}).sort({ sortOrder: 1, createdAt: -1 });
-  const leads = await FreeLead.find({}).sort({ createdAt: -1 }).limit(200);
+  const leads = await FreeLead.find({}).sort({ createdAt: -1 }).limit(5000);
   return res.json({ lessons, leads });
 });
 

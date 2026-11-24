@@ -29,9 +29,9 @@ const professionalPhysical = {
 };
 
 const professionalPackageCopy = {
-  shortDescription: "All five online courses are ₦150,000 before 20 February 2027, and ₦180,000 after that date.",
+  shortDescription: "All five online courses are ₦150,000 before 20th February 2027, and ₦180,000 after that date.",
   description:
-    "Taken separately the online courses are ₦210,000. Early registration before 20 February 2027 is ₦150,000. Late registration is ₦180,000. Physical classes are ₦90,000 for Space Cleaning and ₦70,000 for each of the other four. The physical package is ₦300,000 before 20 February 2027 and ₦350,000 after that date. Physical classes run 22–27 March 2027.",
+    "Taken separately the online courses are ₦210,000. Early registration before 20th February 2027 is ₦150,000. Late registration is ₦180,000. Physical classes are ₦90,000 for Space Cleaning and ₦70,000 for each of the other four. The physical package is ₦300,000 before 20th February 2027 and ₦350,000 after that date. Physical classes run 22nd–27th March 2027.",
 };
 
 const certificationBySchool = {
@@ -435,6 +435,16 @@ export const seedCatalogue = async () => {
       { $set: { physicalPrice: 300000, ...professionalPackageCopy } },
     );
     await touch(physicalScheduleMarker);
+    await touch("catalogue");
+  }
+
+  const dateCopyMarker = "dateordinals20261124";
+  if (!(await Timestamp.exists({ type: dateCopyMarker }))) {
+    await Package.updateOne(
+      { slug: "complete-professional-cleaning" },
+      { $set: professionalPackageCopy },
+    );
+    await touch(dateCopyMarker);
     await touch("catalogue");
   }
 
