@@ -5,7 +5,7 @@ import { Cohort } from "../models/Cohort.js";
 import { School } from "../models/School.js";
 import { FreeLesson } from "../models/FreeLesson.js";
 import { FreeLead } from "../models/FreeLead.js";
-import { isNigerianState } from "../data/nigerianStates.js";
+import { isAfricanPlace } from "../data/africanCountries.js";
 
 const router = express.Router();
 
@@ -23,12 +23,13 @@ router.post("/free-access", async (req, res, next) => {
     const name = String(req.body?.name || "").trim().slice(0, 160);
     const email = String(req.body?.email || "").trim().toLowerCase().slice(0, 180);
     const whatsapp = String(req.body?.whatsapp || "").trim().slice(0, 40);
+    const country = String(req.body?.country || "").trim().slice(0, 80);
     const location = String(req.body?.location || "").trim().slice(0, 160);
     const businessName = String(req.body?.businessName || "").trim().slice(0, 180);
-    if (name.length < 2 || !email.includes("@") || whatsapp.length < 6 || !isNigerianState(location) || businessName.length < 2) {
-      return res.status(400).json({ error: true, message: "Enter your name, email, WhatsApp number, state, and business name." });
+    if (name.length < 2 || !email.includes("@") || whatsapp.length < 6 || !isAfricanPlace(country, location) || businessName.length < 2) {
+      return res.status(400).json({ error: true, message: "Enter your name, email, WhatsApp number, country, state, and business name." });
     }
-    await FreeLead.create({ name, email, whatsapp, location, businessName });
+    await FreeLead.create({ name, email, whatsapp, country, location, businessName });
     return res.status(201).json({ error: false, message: "Your details have been saved." });
   } catch (error) {
     return next(error);

@@ -20,6 +20,7 @@ const orderSchema = new mongoose.Schema(
     firstName: { type: String, required: true, trim: true, maxlength: 80 },
     lastName: { type: String, required: true, trim: true, maxlength: 80 },
     whatsapp: { type: String, required: true, trim: true, maxlength: 20 },
+    country: { type: String, default: "", trim: true, maxlength: 80 },
     location: { type: String, required: true, trim: true, maxlength: 120 },
     kind: { type: String, enum: ["COURSE", "PACKAGE", "CART"], required: true },
     items: {

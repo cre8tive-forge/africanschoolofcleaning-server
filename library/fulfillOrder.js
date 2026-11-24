@@ -61,6 +61,8 @@ export const fulfillOrder = async (reference) => {
       role: "STUDENT",
       studentId: await nextStudentId(),
       whatsapp: order.whatsapp,
+      country: order.country || "",
+      city: order.location,
       location: order.location,
       mustChangePassword: true,
       profileCompleted: false,
@@ -74,6 +76,8 @@ export const fulfillOrder = async (reference) => {
     throw error;
   } else {
     if (!user.whatsapp) user.whatsapp = order.whatsapp;
+    if (!user.country && order.country) user.country = order.country;
+    if (!user.city) user.city = order.location;
     if (!user.location) user.location = order.location;
     await user.save();
   }

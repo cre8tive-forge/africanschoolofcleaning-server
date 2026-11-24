@@ -6,7 +6,7 @@ import { Cohort } from "../models/Cohort.js";
 import { Enrollment } from "../models/Enrollment.js";
 import { Order } from "../models/Order.js";
 import { User } from "../models/User.js";
-import { isNigerianState } from "../data/nigerianStates.js";
+import { isAfricanPlace } from "../data/africanCountries.js";
 
 const clean = (value, max) => String(value || "").trim().slice(0, max);
 
@@ -29,6 +29,7 @@ export const prepareOrder = async (body, gateway) => {
   const lastName = clean(body?.lastName, 80);
   const email = clean(body?.email, 254).toLowerCase();
   const whatsapp = clean(body?.whatsapp, 20).replace(/[\s-]/g, "");
+  const country = clean(body?.country, 80);
   const location = clean(body?.location, 120);
   const slug = clean(body?.slug, 80).toLowerCase();
   const cohortSlug = clean(body?.cohortSlug, 80).toLowerCase();
@@ -50,8 +51,8 @@ export const prepareOrder = async (body, gateway) => {
     error.statusCode = 400;
     throw error;
   }
-  if (!isNigerianState(location)) {
-    const error = new Error("Select your state.");
+  if (!isAfricanPlace(country, location)) {
+    const error = new Error("Select your country, then select a state in that country.");
     error.statusCode = 400;
     throw error;
   }
@@ -172,6 +173,7 @@ export const prepareOrder = async (body, gateway) => {
       firstName,
       lastName,
       whatsapp,
+      country,
       location,
       kind: "CART",
       items: lines,
@@ -215,6 +217,7 @@ export const prepareOrder = async (body, gateway) => {
     firstName,
     lastName,
     whatsapp,
+    country,
     location,
     kind,
     courseId: course?._id || null,

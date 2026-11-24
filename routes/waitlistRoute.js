@@ -4,7 +4,7 @@ import validator from "validator";
 import { Waitlist } from "../models/Waitlist.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
 import { waitlistApplicant, waitlistNotice } from "../config/emailTemplates.js";
-import { isNigerianState } from "../data/nigerianStates.js";
+import { isAfricanPlace } from "../data/africanCountries.js";
 
 const router = express.Router();
 const text = (value, max) =>
@@ -27,6 +27,7 @@ router.post("/store", limiter, async (req, res) => {
   const email = text(req.body?.email, 180).toLowerCase();
   const whatsapp = text(req.body?.whatsapp, 40);
   const callNumber = text(req.body?.callNumber, 40);
+  const country = text(req.body?.country, 80);
   const location = text(req.body?.location, 160);
   const source = text(req.body?.source, 180);
   if (name.length < 2)
@@ -43,10 +44,10 @@ router.post("/store", limiter, async (req, res) => {
         message: "Enter a WhatsApp number and a call number.",
       });
   }
-  if (!isNigerianState(location))
+  if (!isAfricanPlace(country, location))
     return res
       .status(400)
-      .json({ error: true, message: "Select your state." });
+      .json({ error: true, message: "Select your country, then select a state in that country." });
 
   const existing = await Waitlist.findOne({ email }).select("_id").lean();
   if (existing) {
@@ -64,6 +65,7 @@ router.post("/store", limiter, async (req, res) => {
       email,
       whatsapp,
       callNumber,
+      country,
       location,
       source,
     });
@@ -82,6 +84,7 @@ router.post("/store", limiter, async (req, res) => {
     EMAIL: email,
     WHATSAPP: whatsapp,
     CALL: callNumber,
+    COUNTRY: country,
     LOCATION: location,
     SOURCE: source || "ASCES website",
   };

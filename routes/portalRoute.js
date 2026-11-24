@@ -15,7 +15,7 @@ import { Certificate } from "../models/Certificate.js";
 import { SupportTicket } from "../models/SupportTicket.js";
 import { CohortMessage } from "../models/CohortMessage.js";
 import { Faq } from "../models/Faq.js";
-import { isNigerianState } from "../data/nigerianStates.js";
+import { isAfricanPlace } from "../data/africanCountries.js";
 import {
   ATTENDANCE_THRESHOLD,
   attendancePercent,
@@ -84,10 +84,10 @@ router.patch("/profile", async (req, res) => {
     "Other",
   ];
 
-  if (!address || !isNigerianState(city) || !country) {
+  if (!address || !isAfricanPlace(country, city)) {
     return res.status(400).json({
       error: true,
-      message: "Add your address, state and country to finish your profile.",
+      message: "Add your address, then select your country and a state in that country.",
     });
   }
 
