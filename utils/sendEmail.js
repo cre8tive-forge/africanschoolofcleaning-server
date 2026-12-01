@@ -15,7 +15,10 @@ const fill = (html, variables, { escape = true } = {}) => {
       .join("");
   });
   Object.entries(variables).forEach(([key, value]) => {
-    const next = key === "CONTENT" || escape === false ? String(value ?? "") : escapeHtml(value);
+    const next =
+      key === "CONTENT" || key === "BUTTON_HTML" || key === "ATTENDANCE_LINE" || escape === false
+        ? String(value ?? "")
+        : escapeHtml(value);
     output = output.replaceAll(`{{${key}}}`, next);
   });
   return output;

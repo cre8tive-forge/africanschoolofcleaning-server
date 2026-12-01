@@ -704,6 +704,8 @@ router.post("/bulk-email", requirePage("bulk-email"), portalWriteLimiter, async 
   const subject = clean(req.body?.subject, 180);
   const heading = clean(req.body?.heading, 180) || subject;
   const body = clean(req.body?.body, 8000);
+  const buttonUrl = clean(req.body?.buttonUrl, 500);
+  const buttonLabel = clean(req.body?.buttonLabel, 80) || "Open link";
   const emails = [...new Set((req.body?.emails || []).map((item) => clean(item, 180).toLowerCase()).filter((item) => validator.isEmail(item)))].slice(0, 500);
 
   if (!subject || body.length < 2) {
@@ -711,6 +713,9 @@ router.post("/bulk-email", requirePage("bulk-email"), portalWriteLimiter, async 
   }
   if (!emails.length) {
     return res.status(400).json({ error: true, message: "Select at least one person." });
+  }
+  if (buttonUrl && !validator.isURL(buttonUrl, { require_protocol: true })) {
+    return res.status(400).json({ error: true, message: "Enter a full link that starts with https:// or http://." });
   }
 
   let people = [];
@@ -728,6 +733,12 @@ router.post("/bulk-email", requirePage("bulk-email"), portalWriteLimiter, async 
     return res.status(400).json({ error: true, message: "No matching people were found on that waitlist." });
   }
 
+  const safeLabel = buttonLabel.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+  const safeUrl = buttonUrl.replace(/"/g, "&quot;");
+  const buttonHtml = buttonUrl
+    ? `<div style="text-align: center; margin-top: 8px"><a href="${safeUrl}" style="display: inline-block; padding: 8px 8px 8px 24px; background: #072616; border-radius: 12px; color: #ffffff; text-decoration: none; font-size: 14px; line-height: 36px; font-weight: bold">${safeLabel} <span style="display: inline-block; width: 36px; height: 36px; margin-left: 14px; background: #b7ff00; border-radius: 8px; text-align: center; font-size: 18px; line-height: 36px; color: #072616; vertical-align: middle">&#8599;</span></a></div>`
+    : "";
+
   let sent = 0;
   const failed = [];
   for (const person of people) {
@@ -740,6 +751,7 @@ router.post("/bulk-email", requirePage("bulk-email"), portalWriteLimiter, async 
           NAME: person.name || "there",
           HEADING: heading,
           BODY: body,
+          BUTTON_HTML: buttonHtml,
         },
       });
       sent += 1;
@@ -755,6 +767,7 @@ router.post("/bulk-email", requirePage("bulk-email"), portalWriteLimiter, async 
     matched: people.length,
     sent,
     failed: failed.length,
+    hasButton: Boolean(buttonUrl),
   });
 
   return res.json({
