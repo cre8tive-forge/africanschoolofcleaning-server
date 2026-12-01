@@ -16,6 +16,8 @@ export const STAFF_PAGES = [
   { key: "free-learning", label: "Free lessons", roles: ["ADMIN"] },
   { key: "events", label: "Events", roles: ["ADMIN"] },
   { key: "waitlist", label: "Waitlist", roles: ["ADMIN"] },
+  { key: "event-waitlists", label: "Event waitlists", roles: ["ADMIN"] },
+  { key: "bulk-email", label: "Bulk email", roles: ["ADMIN"] },
 ];
 
 const OPTIONAL_PAGES = new Set(["consultations", "contacts"]);
@@ -51,6 +53,8 @@ export const allowedPages = (user) => {
     if (!pages.includes("free-learning")) pages.push("free-learning");
     if (!pages.includes("events")) pages.push("events");
     if (!pages.includes("waitlist")) pages.push("waitlist");
+    if (!pages.includes("event-waitlists")) pages.push("event-waitlists");
+    if (!pages.includes("bulk-email")) pages.push("bulk-email");
     if (pages.includes("cohorts") && !pages.includes("classes")) pages.push("classes");
     return pages;
   }

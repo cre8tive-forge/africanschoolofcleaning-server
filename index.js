@@ -36,6 +36,7 @@ import contactRoute from "./routes/contactRoute.js";
 import consultationRoute from "./routes/consultationRoute.js";
 import eventRoute from "./routes/eventRoute.js";
 import waitlistRoute from "./routes/waitlistRoute.js";
+import eventWaitlistRoute from "./routes/eventWaitlistRoute.js";
 import { seedCatalogue } from "./library/seedCatalogue.js";
 import { clearTestimonialPhotos } from "./routes/testimonialRoute.js";
 import { seedAcademic } from "./library/seedAcademic.js";
@@ -160,6 +161,7 @@ app.use("/api/contact", contactRoute);
 app.use("/api/consultation", consultationRoute);
 app.use("/api/events", eventRoute);
 app.use("/api/waitlist", waitlistRoute);
+app.use("/api/event-waitlist", eventWaitlistRoute);
 app.use("/api/timestamp", timestampRoute);
 app.use((req, res) => {
   return res.status(404).json({

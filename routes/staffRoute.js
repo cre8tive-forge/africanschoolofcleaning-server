@@ -18,13 +18,15 @@ import { School } from "../models/School.js";
 import { FreeLesson } from "../models/FreeLesson.js";
 import { FreeLead } from "../models/FreeLead.js";
 import { Waitlist } from "../models/Waitlist.js";
+import { EventWaitlist } from "../models/EventWaitlist.js";
 import { prepareOrder } from "../library/prepareOrder.js";
 import { galleryUpload, uploadToCloudinary, deleteFromCloudinary } from "../resources/multer.js";
 import { fulfillOrder } from "../library/fulfillOrder.js";
 import { touch } from "../library/touchStamp.js";
 import { generateTemporaryPassword } from "../utils/temporaryPassword.js";
 import { sendTemplateEmail } from "../utils/sendEmail.js";
-import { staffInvite, supportReply } from "../config/emailTemplates.js";
+import { staffInvite, supportReply, bulkMail } from "../config/emailTemplates.js";
+import { COURSE_WAITLIST_KEY, eventListByKey, eventLists } from "../data/eventLists.js";
 import {
   STAFF_PAGES,
   SUPER_ONLY,
@@ -617,6 +619,149 @@ router.patch("/consultations/:id", requirePage("consultations"), portalWriteLimi
 router.get("/waitlist", requirePage("waitlist"), async (_req, res) => {
   const entries = await Waitlist.find({}).sort({ createdAt: -1 }).limit(5000).select("-__v");
   return res.json({ entries });
+});
+
+router.get("/event-waitlists", requirePage("event-waitlists"), async (_req, res) => {
+  const counts = await EventWaitlist.aggregate([
+    { $group: { _id: "$listKey", total: { $sum: 1 } } },
+  ]);
+  const byKey = Object.fromEntries(counts.map((row) => [row._id, row.total]));
+  const courseTotal = await Waitlist.countDocuments({});
+  const lists = [
+    {
+      key: COURSE_WAITLIST_KEY,
+      title: "Course intake waitlist",
+      shortTitle: "Course intake",
+      path: "/waitlist",
+      total: courseTotal,
+      kind: "course",
+    },
+    ...eventLists.map((event) => ({
+      key: event.key,
+      title: `${event.title}${event.edition ? ` — ${event.edition}` : ""}`,
+      shortTitle: event.shortTitle,
+      path: event.path,
+      dateLabel: event.dateLabel,
+      venue: event.venue,
+      total: byKey[event.key] || 0,
+      kind: "event",
+    })),
+  ];
+  return res.json({ lists });
+});
+
+router.get("/event-waitlists/:listKey", requirePage("event-waitlists"), async (req, res) => {
+  const listKey = clean(req.params.listKey, 80);
+  if (listKey === COURSE_WAITLIST_KEY) {
+    const entries = await Waitlist.find({})
+      .sort({ createdAt: -1 })
+      .limit(5000)
+      .select("name email whatsapp callNumber country location source createdAt");
+    return res.json({
+      list: {
+        key: COURSE_WAITLIST_KEY,
+        title: "Course intake waitlist",
+        shortTitle: "Course intake",
+        kind: "course",
+      },
+      entries: entries.map((row) => ({
+        _id: row._id,
+        name: row.name,
+        email: row.email,
+        whatsapp: row.whatsapp,
+        country: row.country || "",
+        location: row.location,
+        companyName: "",
+        attendanceMode: "",
+        source: row.source || "",
+        createdAt: row.createdAt,
+      })),
+    });
+  }
+
+  const event = eventListByKey(listKey);
+  if (!event) {
+    return res.status(404).json({ error: true, message: "That waitlist was not found." });
+  }
+  const entries = await EventWaitlist.find({ listKey })
+    .sort({ createdAt: -1 })
+    .limit(5000)
+    .select("-__v");
+  return res.json({
+    list: {
+      key: event.key,
+      title: `${event.title}${event.edition ? ` — ${event.edition}` : ""}`,
+      shortTitle: event.shortTitle,
+      kind: "event",
+      attendanceChoice: event.attendanceChoice,
+    },
+    entries,
+  });
+});
+
+router.post("/bulk-email", requirePage("bulk-email"), portalWriteLimiter, async (req, res) => {
+  const listKey = clean(req.body?.listKey, 80);
+  const subject = clean(req.body?.subject, 180);
+  const heading = clean(req.body?.heading, 180) || subject;
+  const body = clean(req.body?.body, 8000);
+  const emails = [...new Set((req.body?.emails || []).map((item) => clean(item, 180).toLowerCase()).filter((item) => validator.isEmail(item)))].slice(0, 500);
+
+  if (!subject || body.length < 2) {
+    return res.status(400).json({ error: true, message: "Enter a subject and a message." });
+  }
+  if (!emails.length) {
+    return res.status(400).json({ error: true, message: "Select at least one person." });
+  }
+
+  let people = [];
+  if (listKey === COURSE_WAITLIST_KEY) {
+    people = await Waitlist.find({ email: { $in: emails } }).select("name email");
+  } else {
+    const event = eventListByKey(listKey);
+    if (!event) {
+      return res.status(404).json({ error: true, message: "That waitlist was not found." });
+    }
+    people = await EventWaitlist.find({ listKey, email: { $in: emails } }).select("name email");
+  }
+
+  if (!people.length) {
+    return res.status(400).json({ error: true, message: "No matching people were found on that waitlist." });
+  }
+
+  let sent = 0;
+  const failed = [];
+  for (const person of people) {
+    try {
+      await sendTemplateEmail({
+        to: person.email,
+        subject,
+        template: bulkMail,
+        variables: {
+          NAME: person.name || "there",
+          HEADING: heading,
+          BODY: body,
+        },
+      });
+      sent += 1;
+    } catch (error) {
+      failed.push(person.email);
+      console.error("Bulk email failed:", person.email, error.message);
+    }
+  }
+
+  await writeAudit(req, "BULK_EMAIL_SENT", "Waitlist", null, {
+    listKey,
+    requested: emails.length,
+    matched: people.length,
+    sent,
+    failed: failed.length,
+  });
+
+  return res.json({
+    message: `Email sent to ${sent} ${sent === 1 ? "person" : "people"}.`,
+    sent,
+    failed,
+  });
 });
 
 router.get("/contacts", requirePage("contacts"), async (_req, res) => {
