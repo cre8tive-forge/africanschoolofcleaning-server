@@ -54,12 +54,12 @@ app.set("trust proxy", 1);
 
 const allowedOrigins = [
   "https://africanschoolofcleaning.vercel.app",
+  "https://africaschoolofcleaning.vercel.app",
   "https://africanschoolofcleaning.com",
   "https://www.africanschoolofcleaning.com",
   "http://localhost:5173",
   "http://localhost:5174",
   "https://ascesafrica.vercel.app",
-  "https://africanschoolofcleaning.vercel.app",
 ];
 
 const originAllowed = (origin) => {
