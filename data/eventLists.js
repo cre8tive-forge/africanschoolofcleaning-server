@@ -12,7 +12,7 @@ export const eventLists = [
     venue: "Venue to be announced",
     mode: "Physical and virtual",
     attendanceChoice: true,
-    flyer: "summit-2027.jpg",
+    flyer: "cleaningSummit.webp",
     summary:
       "The inaugural Africa Cleaning & Laundry Business Summit brings entrepreneurs together to start, grow and scale cleaning and laundry businesses across Africa. Join in person or follow the virtual stream.",
   },
@@ -29,7 +29,7 @@ export const eventLists = [
     venue: "Venue to be announced",
     mode: "Physical",
     attendanceChoice: false,
-    flyer: "masterclass-abuja.jpg",
+    flyer: "masterclassAbuja.webp",
     summary:
       "The Abuja edition of Dominate Your Cleaning Business Masterclass 2027 is a physical programme for cleaning entrepreneurs who want clearer systems, stronger operations and growth.",
   },
@@ -46,7 +46,7 @@ export const eventLists = [
     venue: "Oriental Hotel, VI Lagos",
     mode: "Physical",
     attendanceChoice: false,
-    flyer: "masterclass-lagos.jpg",
+    flyer: "masterclassLagos.webp",
     summary:
       "The Lagos edition of Dominate Your Cleaning Business Masterclass 2027 takes place at Oriental Hotel, Victoria Island. Join other cleaning entrepreneurs for a focused physical masterclass.",
   },
@@ -63,7 +63,7 @@ export const eventLists = [
     venue: "Venue to be announced",
     mode: "Physical",
     attendanceChoice: false,
-    flyer: "masterclass-ghana.jpg",
+    flyer: "masterclassGhana.webp",
     summary:
       "The Ghana edition of Dominate Your Cleaning Business Masterclass 2027 is a physical programme for cleaning entrepreneurs ready to strengthen and grow their business.",
   },

@@ -71,7 +71,7 @@ router.post("/store", limiter, async (req, res) => {
     return res.status(409).json({
       error: true,
       code: "ALREADY_JOINED",
-      message: "This email is already on this event waitlist.",
+      message: "This email is already registered for this event.",
     });
   }
 
@@ -93,7 +93,7 @@ router.post("/store", limiter, async (req, res) => {
       return res.status(409).json({
         error: true,
         code: "ALREADY_JOINED",
-        message: "This email is already on this event waitlist.",
+        message: "This email is already registered for this event.",
       });
     }
     throw error;
@@ -118,7 +118,7 @@ router.post("/store", limiter, async (req, res) => {
   try {
     await sendTemplateEmail({
       to: email,
-      subject: `You joined the waitlist for ${event.shortTitle}`,
+      subject: `You are registered for ${event.shortTitle}`,
       template: eventWaitlistApplicant,
       variables,
     });
@@ -138,7 +138,7 @@ router.post("/store", limiter, async (req, res) => {
 
   return res.status(201).json({
     error: false,
-    message: "You have joined the event waitlist.",
+    message: "You are registered to attend this event.",
     id: entry._id,
   });
 });
